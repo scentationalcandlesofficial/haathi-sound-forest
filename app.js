@@ -2314,9 +2314,11 @@ function st2Sprite(s,tok,idx){const m=tok.match(/^(.*?)@([\d.]+),([\d.]+),([\d.]
   if(who==='[stick]')return `<rect x="${x-F/2}" y="${y-4}" width="${F}" height="8" rx="4" fill="#8a6a3b"/><rect x="${x-F/2}" y="${y-4}" width="${F}" height="3" rx="1.5" fill="#a9865a"/>`;
   if(who==='[pole]')return `<rect x="${x-5}" y="${y-F/2}" width="10" height="${F}" rx="5" fill="#8a6a3b"/><rect x="${x-5}" y="${y-F/2}" width="4" height="${F}" rx="2" fill="#a9865a"/>`;
   const accH=acc?`<text x="${at==='top'?0:F*.46}" y="${at==='top'?-F*.5:F*.18}" font-size="${F*.46}" text-anchor="middle" dominant-baseline="central">${acc}</text>`:'';
-  const tag=name?`<text class="tag" y="${Math.min(F*.62+9,432-y)}" text-anchor="middle">${name}</text>`:'';
+  /* a drawn figure (gods and others, stories/art/gods) instead of an emoji */
+  const img=e&&e.startsWith('img:')?e.slice(4):null;
+  const tag=name?`<text class="tag" y="${Math.min((img?F*.66+9:F*.62+9),432-y)}" text-anchor="middle">${name}</text>`:'';
   const attrs=(grp?` data-g="${grp}"`:'')+(trig?` data-tap="${trig}"`:'')+(hide?` data-h="${hide}"`:'');
-  return `<g transform="translate(${x} ${y})"><g class="sp${an?' a-'+an:''}${cls?' c-'+cls:''}"${attrs} style="animation-delay:${((idx*7)%5)*.18}s">${trig?`<circle class="ring" r="${F*.62}"/>`:''}<text class="act" font-size="${F}" text-anchor="middle" dominant-baseline="central"${flip?' transform="scale(-1 1)"':''}>${e}</text>${accH}${tag}</g></g>`}
+  return `<g transform="translate(${x} ${y})"><g class="sp${an?' a-'+an:''}${cls?' c-'+cls:''}"${attrs} style="animation-delay:${((idx*7)%5)*.18}s">${trig?`<circle class="ring" r="${F*.62}"/>`:''}${img?`<image class="act" href="stories/art/gods/${img}.svg" x="${-F*.58}" y="${-F*.84}" width="${F*1.16}" height="${F*1.5}"${flip?' transform="scale(-1 1)"':''}/>`:`<text class="act" font-size="${F}" text-anchor="middle" dominant-baseline="central"${flip?' transform="scale(-1 1)"':''}>${e}</text>`}${accH}${tag}</g></g>`}
 function scene2(s,i,thumb){let k=i;while(k>0&&s.pages[k]&&s.pages[k].ask)k--;const pg=s.pages[k]||{};const spec=pg.s||'';let inner='',night=false;
   if(spec.startsWith('v:'))inner=stArt(spec.slice(2));
   else{const [bg,acts]=spec.split('|');const [b,...adds]=(bg||'home').split('+');const B=bgSVG(b);night=B.night;
@@ -2330,7 +2332,7 @@ stRender=function(){const el=$('s-story'),v2=!!(SR&&SR.s.v2);el.classList.toggle
   const {s,p}=SR,n=s.pages.length,pg=s.pages[p];el.classList.toggle('night',SR.night);$('st-title').textContent=s.title;SR.answered=false;SR.miss=0;
   $('st-night').textContent=SR.night?'🌙':'☀️';$('st-mode').textContent=SR.mode==='read'?'🔊 Read to me':'📖 I\'ll read';
   let pic,txt;
-  if(p<0){pic=scene2(s,0);txt=`${s.series?`<div class="st-sub">${s.series} · Episode ${s.ep}</div>`:''}<div class="st-cover-title">${s.title}</div><div class="st-cast">${s.cast.map(c=>`<div class="st-who"><span class="st-face">${c.e.startsWith('v:')?stArt(c.e.slice(2)):c.e+(c.acc?`<i class="${c.at==='top'?'top':''}">${c.acc}</i>`:'')}</span><b>${c.n}</b><small>${c.d}</small></div>`).join('')}</div><div class="st-sub">For ages ${s.band}${s.source?' · From: '+s.source:''}</div>`}
+  if(p<0){pic=scene2(s,0);txt=`${s.series?`<div class="st-sub">${s.series} · Episode ${s.ep}</div>`:''}<div class="st-cover-title">${s.title}</div><div class="st-cast">${s.cast.map(c=>`<div class="st-who"><span class="st-face">${c.e.startsWith('v:')?stArt(c.e.slice(2)):c.e.startsWith('img:')?`<img class="st-art" src="stories/art/gods/${c.e.slice(4)}.svg" alt="">`:c.e+(c.acc?`<i class="${c.at==='top'?'top':''}">${c.acc}</i>`:'')}</span><b>${c.n}</b><small>${c.d}</small></div>`).join('')}</div><div class="st-sub">For ages ${s.band}${s.source?' · From: '+s.source:''}</div>`}
   else if(p>=n){pic=scene2(s,0);const nx=s.series&&BEDTIME.find(x=>x.series===s.series&&x.ep===s.ep+1);SR.next=nx&&nx.id;
     txt=`<div class="st-cover-title">${nx?`End of episode ${s.ep}`:'The End'}</div><p class="st-moral">${s.moral}</p><p class="st-talk">💬 ${s.talk}</p><div class="st-endbtns">${nx?`<button class="pill-btn primary" id="st-nextep">Next: ${nx.title} ▶</button>`:''}<button class="pill-btn" id="st-again">Read again</button><button class="pill-btn" id="st-more">Another story</button><button class="pill-btn primary" id="st-sleep">🌙 Goodnight</button></div>`;
     S.storiesRead=S.storiesRead||{};S.storiesRead[s.id]=today();save();gc('/story/'+s.id+'/done','Story finished')}
