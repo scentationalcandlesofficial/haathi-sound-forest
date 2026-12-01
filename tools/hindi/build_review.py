@@ -45,13 +45,14 @@ for k,cl in RID_EN.items():
         rows.append(dict(s='riddles',g=D.get('D_'+k,k),gs=k,id=f'riddle {k} {i+1}',lab=f'Clue {i+1}',en=c,hi=RID_HI[k][i],a=f'RID_{k}_{i}'))
 os.makedirs(OUT,exist_ok=True)
 json.dump(rows,open(f'{OUT}/review-data.json','w'),ensure_ascii=False,separators=(',',':'))
-def bundle(pattern,prefix,name):
+def bundle(pattern,prefix,name,only=None):
     d={}
     for f in sorted(glob.glob(pattern)):
+        if only and os.path.basename(f).rsplit('_',1)[0] not in only: continue
         d[prefix+os.path.basename(f)[:-4]]=base64.b64encode(open(f,'rb').read()).decode()
     open(f'{OUT}/{name}','w').write('window.HAATHI_VOICES=window.HAATHI_VOICES||{A:{}};Object.assign(window.HAATHI_VOICES.A,'+json.dumps(d,separators=(',',':'))+');')
     return len(d)
-print('stories audio',bundle('stories-hi/*.mp3','ST_','rv-stories.js'),'riddles audio',bundle('riddles-hi/*.mp3','RID_','rv-riddles.js'))
+print('stories audio',bundle('stories-hi/*.mp3','ST_','rv-stories.js',{s['id'] for s in EN_ST}),'riddles audio',bundle('riddles-hi/*.mp3','RID_','rv-riddles.js'))
 for sec in ['games','cards','maths','quiz']: shutil.copy(f'{R}/hi/clips-hi-{sec}.js',f'{OUT}/')
 print('rows',len(rows),{s:sum(1 for r in rows if r['s']==s) for s in ['stories','instructions','cards','facts','maths','quiz','riddles']})
 print('no english',sum(1 for r in rows if r['en'].startswith('(a piece')))

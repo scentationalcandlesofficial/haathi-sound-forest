@@ -181,5 +181,17 @@ Review on 1 Dec 2026: every god in the stories was a plain emoji (Ganesha the sa
 
 **Approved and live in 12.1 (1 Dec 2026): all 24 stories are back with the drawn gods; `ST_HOLD` is empty. Cache `haathi-v48`.** What was done: 26 drawings in `stories/art/gods/` (Ganesha, Krishna as a child and grown up, Rama and Lakshmana as babies and grown up, Sita, Hanuman and baby Hanuman, Anjana, Shiva, Parvati, Kartikeya, Vishnu, Brahma, Indra, Vayu, the river goddess, the Yaksha (Dharma), a rishi, Narada, Ravana, a rakshasa, Surasa, the Ocean). They are plain SVG made from a small kit (`tools/stories/kit.py`, `chars.py`) so every figure shares one style. A cast member or scene sprite written `img:<name>` draws that file instead of an emoji. `tools/stories/r12_gods.py` made the data changes: drawn cast and scene figures, gods sway instead of shaking, Gajraj without a crown (live now), and "vanara" instead of "monkey" for Hanuman and Rama's army, with vanara as a tap word (English and Hindi narration redone for those pages).
 
+## Release 13 (General knowledge door)
+
+Asked for on 1 Dec 2026: a separate place for general knowledge. A fifth door (💡) in the Library opens "General knowledge" with four new topics and six existing Discover topics:
+
+- **Things Around Us** (age 3+, 23 things: school bag, scissors, broom, torch, ball, balloon...). Games: learn, find, odd one out, "What colour?", memory, sort into school bag / kitchen / toy box, true or false, quiz.
+- **Sports and Games** (age 3+, 16: cricket, football, kite flying, kushti, chess, yoga, gold medal...). Sort: with a ball or without.
+- **Calendar and Time** (age 4+: week, month, year, day of 24 hours, yesterday / today / tomorrow, morning to night, spring). Order games: morning to night, days of the week, months. Quiz: "How many days in a week?", "Which is the shortest month?"
+- **Know India** (age 5+: lotus, Taj Mahal, Himalayas, Vande Mataram, river dolphin, 28 states and 8 union territories, many languages, Lion Capital, ISRO, Chandrayaan-3).
+- Also listed: Days and Months, Festivals of India, India, India Quiz, Our World, Space (each shown from one year before its age).
+
+The new topics stay out of My world but can turn up in the daily adventure, like any Discover topic. Pictures are emoji. Voice: English af_heart, Hindi hf_beta (cards and quiz switches). Facts were checked against the national-symbols lists (lotus, river dolphin, Vande Mataram) and the 2026 count of states; "national game" is left out because India has none officially. Content: `tools/gk/content.py` -> `tools/gk/build_gk.py` -> `gk/gk-data.js`; voice `gk/gk-clips.js`; test `tools/gk/gk_test.py`. Cache `haathi-v49`.
+
 ### Backup of the old app
 The last version before the redesign is kept as the branch `classic-backup-2026-11-12` in this repository. To put it back on the main link: `git checkout origin/classic-backup-2026-11-12 -- .`, commit and push. As an emergency fallback on a single phone, opening the app with `?new=0` shows the old map again and `?new=1` returns to the new design.

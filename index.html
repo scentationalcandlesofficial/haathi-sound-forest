@@ -489,7 +489,7 @@ input,select{font:inherit;font-size:19px;padding:9px 12px;border-radius:14px;bor
 .nd-mini{width:clamp(56px,11vh,76px);aspect-ratio:236/250;flex:none}.nd-mini svg{width:100%;height:100%;display:block}
 .nd-doors{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:12px;max-width:640px;width:100%;margin:0 auto}
 .nd-doorbig{border-radius:28px;font-size:clamp(56px,17vw,96px);display:grid;place-items:center;box-shadow:0 6px 0 rgba(0,0,0,.16);line-height:1}
-.nd-doorbig.d1{background:#f6a821}.nd-doorbig.d2{background:#8fd0de}.nd-doorbig.d3{background:#f3d27a}.nd-doorbig.d4{background:#f2b8c6}
+.nd-doors.five{grid-template-rows:1fr 1fr .8fr}.nd-doorbig.d5{background:#b9e3a6;grid-column:1/-1}.nd-doorbig.d1{background:#f6a821}.nd-doorbig.d2{background:#8fd0de}.nd-doorbig.d3{background:#f3d27a}.nd-doorbig.d4{background:#f2b8c6}
 .tile.nd{position:relative}
 .tiles.nd-shelf{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (min-width:620px){.tiles.nd-shelf{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -915,11 +915,12 @@ input,select{font:inherit;font-size:19px;padding:9px 12px;border-radius:14px;bor
 
 <section class="screen" id="s-lib" hidden>
   <div class="nd-talk"><button class="round" id="nd-lib-home" aria-label="Home">🏠</button><div class="nd-bubble small">Library. Pick a door!</div></div>
-  <div class="nd-doors">
+  <div class="nd-doors five">
     <button class="nd-doorbig d1" data-door="play" aria-label="Play: letter and number games">🎲</button>
     <button class="nd-doorbig d2" data-door="world" aria-label="My world: picture cards and topics">🌍</button>
     <button class="nd-doorbig d3" data-door="stories" aria-label="Stories">📖</button>
     <button class="nd-doorbig d4" data-door="make" aria-label="Make: tracing, writing and drawing">🎨</button>
+    <button class="nd-doorbig d5" data-door="gk" aria-label="General knowledge: days, months, sports, things around us, India">💡</button>
   </div>
 </section>
 
@@ -1096,8 +1097,10 @@ input,select{font:inherit;font-size:19px;padding:9px 12px;border-radius:14px;bor
 <canvas class="confetti" id="confetti"></canvas>
 
 <script src="clips.js"></script>
+<script src="gk/gk-clips.js"></script>
 <script src="sounds.js"></script>
 <script src="discover-data.js"></script>
+<script src="gk/gk-data.js"></script>
 <script src="stories/stories.js"></script>
 <script src="books/books.js"></script>
 <script src="riddles/riddles.js"></script>

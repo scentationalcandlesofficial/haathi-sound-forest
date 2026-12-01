@@ -2990,7 +2990,7 @@ async function mkExport(r){const name=`haathi-${r.type}-${r.d}.jpg`;let blob=nul
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&MK.mode)stopVoice()});
 
 /* ======================= RELEASE 9: child lock, steady sound, speed by age, problem report ======================= */
-const R9_VER='r12.1 / haathi-v48';
+const R9_VER='r13 / haathi-v49';
 /* device-wide switches (not per child): child lock, keep the screen on, lock guide seen */
 const DEV_KEY='haathi-device';
 function devS(){let d=null;try{d=JSON.parse(localStorage.getItem(DEV_KEY)||'null')}catch(e){}return Object.assign({lock:true,keepOn:true,guide:false},d||{})}
@@ -3228,6 +3228,30 @@ openSeries=function(name,fromChip,chips){stHoldPrune();if(!BEDTIME.some(s=>s.ser
 const openStory12=openStory;
 openStory=function(id){stHoldPrune();if(ST_HOLD.has(id))return;return openStory12(id)};
 const R12T={ST_HOLD,stHoldPrune};
+/* ======================= RELEASE 13: General knowledge tile ======================= */
+/* A fifth door in the Library. It holds the new topics (Things Around Us, Sports and Games, Calendar and Time, Know India:
+   gk/gk-data.js, built from tools/gk/content.py) plus the Discover topics that are general knowledge already. The new topics
+   use the Discover games (learn, find, odd one out, colour, memory, sort, order, true or false, quiz) and stay out of My world. */
+const GK=window.HAATHI_GK||{topics:[],also:[],family:{}};
+Object.assign(FAMILY,GK.family);
+let gkFrom=false;
+function gkTopics(){const age=ageNow();return [...GK.topics,...GK.also].filter(id=>DSEC[id]&&DSEC[id].age<=age+1)}
+const openShelf13=openShelf;
+openShelf=function(kind,speak){
+  if(kind!=='gk'){gkFrom=false;
+    if(kind==='world'){const keep=DSC.sections.slice();for(let i=DSC.sections.length-1;i>=0;i--)if(DSC.sections[i].gk)DSC.sections.splice(i,1);
+      try{return openShelf13(kind,speak)}finally{DSC.sections.length=0;keep.forEach(s=>DSC.sections.push(s))}}
+    return openShelf13(kind,speak)}
+  gkFrom=true;go('corner');const b=$('corner-body');b.innerHTML='';$('corner-title').textContent='General knowledge';
+  if(speak)setTimeout(()=>{if(current==='corner')say(['P_nd_gk'],null)},250);
+  const g=document.createElement('div');g.className='tiles nd-shelf';b.appendChild(g);
+  gkTopics().forEach(id=>{const s=DSEC[id];const n=(S.sk['d_'+id]&&S.sk['d_'+id].n)||0;const t=document.createElement('button');t.className='tile nd';
+    t.innerHTML=`<div class="ico" style="font-size:44px">${s.icon}</div><span>${s.name}</span><i class="nd-tag" aria-hidden="true">${n?'❤️':'✨'}</i>`;
+    t.onclick=()=>{unlockAudio();FX.tap();say(['SEC_'+id],null);openDiscover(id)};g.appendChild(t)});
+  b.insertAdjacentHTML('beforeend','<p class="card-note">Days and months, sports, things around us and our country. More topics open as your child grows (age is set in Grown-ups).</p>')};
+const openDiscover13=openDiscover;
+openDiscover=function(secId){openDiscover13(secId);if(!secId||!gkFrom||!NEWUI)return;const bk=$('corner-body').querySelector('.pill-btn.small');if(bk){bk.textContent='← General knowledge';bk.onclick=()=>{FX.tap();openShelf('gk')}}};
+const R13T={GK,gkTopics,gkFrom:()=>gkFrom};
 /* ======================= BOOT ======================= */
 if(S.profile&&S.placed!==3)placeByAge();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();stopVoice();sync(false);document.querySelectorAll('canvas').forEach(c=>c.dispatchEvent(new PointerEvent('pointercancel')))}else{if(actx&&actx.state!=='running')wakeAudio();wakeLockOn()}});
@@ -3237,5 +3261,6 @@ window.__haathi={MERGE,REPL,mergeRound,micOn,cornerNode,cornerLocked,stPilotMerg
 window.__haathi&&(window.__haathi.r10={tbOpen,openSeries,ST_SER:()=>ST_SER,TB:()=>TB});
 window.__haathi&&(window.__haathi.r11=R11T);
 window.__haathi&&(window.__haathi.r12=R12T);
+window.__haathi&&(window.__haathi.r13=R13T);
 go('start');
 })();
