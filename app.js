@@ -47,7 +47,11 @@ if(S.profile&&NEWUI){try{if(!localStorage.getItem('haathi-nd-note')){localStorag
 const ndNote=()=>{try{return localStorage.getItem('haathi-nd-note')==='show'}catch(e){return false}};
 function blank(){return {profile:null,chapters:[],intro:[],lastIntroCh:-9,sounds:{},sk:{},minutes:{},settings:{sfx:true,unlock:false,consent:false},said:0,likes:{},fbPrefs:{},device:null,lastSync:0,sentFb:0}}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=Object.assign(blank(),JSON.parse(r));o.settings=Object.assign(blank().settings,o.settings);o.likes=o.likes||{};o.fbPrefs=o.fbPrefs||{};return o}}catch(e){}return blank()}
-function loadHindi(){if(window.__hiLoaded||window.__hiLoading||!(S.settings&&S.settings.lang==='hi'))return;window.__hiLoading=1;const sc=document.createElement('script');sc.src='clips-hi.js';sc.onerror=()=>{window.__hiLoading=0};document.head.appendChild(sc)}
+/* Hindi narration, chosen section by section in Grown-ups. Each section's Hindi clips are a separate file, loaded only when that section is set to Hindi. */
+const HI_SECS=['stories','games','cards','maths','quiz'];
+function hiLangs(){const st=S.settings||{};if(!st.langs){const h=st.lang==='hi'?'hi':'en';st.langs={stories:h,games:h,cards:h,maths:h,quiz:h}}return st.langs}
+const langOf=sec=>hiLangs()[sec]==='hi'?'hi':'en';
+function loadHindi(){window.__hiSec=window.__hiSec||{};window.__hiLoading=window.__hiLoading||{};['games','cards','maths','quiz'].forEach(sec=>{if(langOf(sec)!=='hi'||window.__hiSec[sec]||window.__hiLoading[sec])return;window.__hiLoading[sec]=1;const sc=document.createElement('script');sc.src='hi/clips-hi-'+sec+'.js';sc.onerror=()=>{window.__hiLoading[sec]=0};document.head.appendChild(sc)})}
 function badge(){['btn-parent','nd-parent'].forEach(id=>{const b=$(id);if(b)b.classList.toggle('has-news',(S.unseen||0)>0||ndNote()||sgPending())})}
 function renderProgress(){const el=$('p-progress');if(!el)return;const nm=S.profile?S.profile.name:'Your child';
   const modes=['letters','numbers','writing','discover'].map(k=>`<span class="chip">${{letters:'Letters',numbers:'Numbers',writing:'Writing',discover:'Discover'}[k]}: <b>${MODE_NAMES[modeOf(k)]}</b></span>`).join(' ');
@@ -334,9 +338,12 @@ function playBuf(buf,rate){return new Promise(res=>{let done=false;const fin=()=
 function say(seq,caption,opt){const r=RUN;return new Promise(res=>{sayRaw(seq,caption,opt).then(v=>{if(RUN===r||!r)res(v)})})}
 /* a real recording (sounds.js) replaces Haathi saying the animal's sound, when there is one */
 const realKey=it=>it.startsWith('SND_')&&VOICE['RS_'+it.slice(4)]?'RS_'+it.slice(4):it;
-const hiKey=it=>S.settings&&S.settings.lang==='hi'&&it.startsWith('P_')&&window.HAATHI_VOICES&&HAATHI_VOICES.A['H'+it]?'H'+it:it;
+/* which Grown-ups language switch a clip belongs to; picture-card names (D_) are handled in sayRaw: Hindi name, then the English one */
+const hiSecOf=it=>/^P_/.test(it)?'games':/^(F_|SEC_|SND_)/.test(it)?'cards':/^(N_|T_|STY_)/.test(it)?'maths':/^(Q_|MC_|MQ_|OQ_|SQ_|BIN_)/.test(it)?'quiz':null;
+const hiKey=it=>{const sec=hiSecOf(it);if(!sec||langOf(sec)!=='hi'||!VOICE['H'+it])return it;if(it.startsWith('SND_')&&VOICE['RS_'+it.slice(4)])return it;return 'H'+it};
+const hiCards=seq=>langOf('cards')!=='hi'?seq:seq.flatMap(it=>typeof it==='string'&&it.startsWith('D_')&&VOICE['H'+it]?['H'+it,180,it]:[it]);
 async function sayRaw(seq,caption,opt){
-  opt=opt||{};stopVoice();const tok=vTok;if(caption!=null&&$('cap'))$('cap').textContent=caption;const pace=PACE();
+  opt=opt||{};seq=hiCards(seq);stopVoice();const tok=vTok;if(caption!=null&&$('cap'))$('cap').textContent=caption;const pace=PACE();
   /* opt.slow: the model word or sound is said a little slower again; instructions keep the normal pace */
   const ex=it=>opt.slow&&!/^H?P_/.test(it)?.9:1;
   if(actx)seq.forEach(it=>{if(typeof it==='string'&&!it.startsWith('R_')){const k=realKey(hiKey(it));decodeOne(k,ex(k))}});
@@ -1771,10 +1778,10 @@ function renderParent(){renderKids();renderProgress();S.unseen=0;save();badge();
     const chip=!un?'<span class="chip locked">locked</span>':!s||!s.n?'<span class="chip new">not tried</span>':s.p>=.75?'<span class="chip strong">strong</span>':s.p<.55?'<span class="chip weak">practising</span>':'';
     return `<tr><td>${SK[id].sub}: ${SK[id].name}${chip}</td><td>${SK[id].lab(param(id))}</td><td>${s&&s.n?`<div class="bar"><i style="width:${Math.round(s.p*100)}%"></i></div>${Math.round(s.p*100)}% · ${s.n} tries`:'–'}</td></tr>`}).join('');
   $('p-map').innerHTML=ORDER.map(l=>{const st=S.intro.includes(l)||S.intro.includes(SAME[l])?status(l):'none',lab={none:S.intro.includes(l)?'met':'not yet',prac:'practising',mast:'mastered',due:'review'}[st];return `<div class="scell st-${st}"><div class="l">${l}</div><div class="s">${lab}</div></div>`}).join('');
-  $('ps-name').value=S.profile.name;$('ps-age').value=S.profile.age;$('ps-limit').value=S.profile.limit;$('ps-sfx').checked=S.settings.sfx!==false;$('ps-countnums').checked=S.settings.countNums!==false;$('ps-moves').checked=S.settings.moves!==false;$('ps-automode').checked=S.settings.autoMode!==false;$('ps-lang').value=S.settings.lang||'en';$('ps-unlock').checked=!!S.settings.unlock;$('ps-consent').checked=!!S.settings.consent;$('ps-mic').checked=!!S.settings.mic;$('ps-tilt').checked=S.settings.tilt!==false;{const nn=$('nd-note');if(nn){nn.hidden=!ndNote();$('nd-note-ok').onclick=()=>{try{localStorage.setItem('haathi-nd-note','seen')}catch(e){}nn.hidden=true;badge()}}}['letters','numbers','writing','discover'].forEach(k=>{$('ps-m-'+k).value=modeOf(k)});renderLikes();
+  $('ps-name').value=S.profile.name;$('ps-age').value=S.profile.age;$('ps-limit').value=S.profile.limit;$('ps-sfx').checked=S.settings.sfx!==false;$('ps-countnums').checked=S.settings.countNums!==false;$('ps-moves').checked=S.settings.moves!==false;$('ps-automode').checked=S.settings.autoMode!==false;HI_SECS.forEach(k=>{const e=$('ps-lang-'+k);if(e)e.value=langOf(k)});$('ps-unlock').checked=!!S.settings.unlock;$('ps-consent').checked=!!S.settings.consent;$('ps-mic').checked=!!S.settings.mic;$('ps-tilt').checked=S.settings.tilt!==false;{const nn=$('nd-note');if(nn){nn.hidden=!ndNote();$('nd-note-ok').onclick=()=>{try{localStorage.setItem('haathi-nd-note','seen')}catch(e){}nn.hidden=true;badge()}}}['letters','numbers','writing','discover'].forEach(k=>{$('ps-m-'+k).value=modeOf(k)});renderLikes();
   renderStudio();resetZone();renderFeedback();r5Parent()}
 $('ps-save').addEventListener('click',()=>setTimeout(()=>{kidsIdx();renderKids()},0));
-$('ps-save').onclick=()=>{S.profile.name=$('ps-name').value.trim()||S.profile.name;const oldAge=S.profile.age;S.profile.age=+$('ps-age').value;if(S.profile.age!==oldAge)placeByAge();S.profile.limit=+$('ps-limit').value;S.settings.sfx=$('ps-sfx').checked;S.settings.countNums=$('ps-countnums').checked;S.settings.moves=$('ps-moves').checked;S.settings.autoMode=$('ps-automode').checked;S.settings.lang=$('ps-lang').value;loadHindi();applyNums();S.settings.unlock=$('ps-unlock').checked;S.settings.consent=$('ps-consent').checked;S.settings.tilt=$('ps-tilt').checked;{const c=$('ps-sg');if(c)S.settings.showGrown=c.checked}
+$('ps-save').onclick=()=>{S.profile.name=$('ps-name').value.trim()||S.profile.name;const oldAge=S.profile.age;S.profile.age=+$('ps-age').value;if(S.profile.age!==oldAge)placeByAge();S.profile.limit=+$('ps-limit').value;S.settings.sfx=$('ps-sfx').checked;S.settings.countNums=$('ps-countnums').checked;S.settings.moves=$('ps-moves').checked;S.settings.autoMode=$('ps-automode').checked;{const L=hiLangs();HI_SECS.forEach(k=>{const e=$('ps-lang-'+k);if(e)L[k]=e.value==='hi'?'hi':'en'});S.settings.lang=HI_SECS.some(k=>L[k]==='hi')?'hi':'en'}loadHindi();applyNums();S.settings.unlock=$('ps-unlock').checked;S.settings.consent=$('ps-consent').checked;S.settings.tilt=$('ps-tilt').checked;{const c=$('ps-sg');if(c)S.settings.showGrown=c.checked}
   {const want=$('ps-mic').checked;if(want&&!S.settings.mic&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{st.getTracks().forEach(t=>t.stop());S.settings.mic=true;save()}).catch(()=>{S.settings.mic=false;save();const c=$('ps-mic');if(c)c.checked=false})}else S.settings.mic=want&&!!S.settings.mic}
   ['letters','numbers','writing','discover'].forEach(k=>{const v=+$('ps-m-'+k).value,was=modeOf(k);if(v!==was){setMode(k,v);if(S.tierLog)S.tierLog[k]=[];logChange(k,was,v,'mode',`${{letters:'Letters',numbers:'Numbers',writing:'Writing',discover:'Discover'}[k]} set to ${MODE_NAMES[v]} by a grown-up.`);S.unseen=0}});
   save();r5Today();r5AreasRender();r5Week();badge();$('ps-saved').hidden=false;setTimeout(()=>$('ps-saved').hidden=true,1600)};
@@ -2742,7 +2749,10 @@ ACT.dhaba2=n=>ACT.dhaba(Object.assign(n,{dishes:2}));
 
 /* ---------------------------------------------------------------- Who am I? riddles (ages 4 to 6) */
 const RID=window.HAATHI_RIDDLES||{};const RIDB={};
-async function ridPlay(k,i){const p=`riddles/audio/${k}_${i}.mp3`;let u=RIDB[p];if(!u){try{const r=await fetch(p);if(!r.ok)throw 0;u=RIDB[p]=URL.createObjectURL(await r.blob())}catch(e){return}}
+/* Hindi riddles (Riddles and quizzes set to Hindi): clue text from hi/clips-hi-quiz.js, audio from riddles/audio-hi */
+const ridHi=k=>langOf('quiz')==='hi'&&window.HAATHI_RIDDLES_HI&&HAATHI_RIDDLES_HI[k];
+const ridText=(k,i)=>(ridHi(k)||RID[k])[i];
+async function ridPlay(k,i){const p=`riddles/${ridHi(k)?'audio-hi':'audio'}/${k}_${i}.mp3`;let u=RIDB[p];if(!u){try{const r=await fetch(p);if(!r.ok)throw 0;u=RIDB[p]=URL.createObjectURL(await r.blob())}catch(e){return}}
   stopVoice();await new Promise(res=>{try{const a=r7Aud;a.onended=res;a.onerror=res;a.src=u;a.play().catch(res)}catch(e){res()}})}
 const r7Aud=new Audio();
 GAME_AGE.whoami=4;GLABEL.whoami='Who am I?';GICON.whoami='🕵️';
@@ -2751,7 +2761,7 @@ ACT.d_whoami=n=>{const run=RUN,sec=DSEC[n.sec];const all=(sec?sec.items.map(i=>i
   const k=deck('who'+(n.sec||''),pool);const opts=shuffle([k,...others(all,k,Math.max(2,nopt()-1))]);let clue=0,wrong=false,busy=false,miss=0;const L=once(ok=>learnN(n,ok));
   body().innerHTML=`<div class="who-top"><span class="who-q">🕵️ Who am I?</span><span class="who-dots" id="who-dots">${[0,1,2].map(i=>`<i class="${i===0?'on':''}"></i>`).join('')}</span><button class="pill-btn small" id="who-more">💡 Another clue</button></div><p class="who-clue" id="who-clue"></p><div class="choices" id="pk"></div>`;
   const cl=$('who-clue'),more=$('who-more');
-  const show=i=>{cl.textContent=RID[k][i];$('who-dots').querySelectorAll('i').forEach((d,j)=>d.classList.toggle('on',j<=i));more.disabled=i>=2;more.classList.toggle('dim',i>=2)};
+  const show=i=>{cl.textContent=ridText(k,i);$('who-dots').querySelectorAll('i').forEach((d,j)=>d.classList.toggle('on',j<=i));more.disabled=i>=2;more.classList.toggle('dim',i>=2)};
   const give=async(i,intro)=>{show(i);if(intro)await say(['P_who_intro'],null);else if(i>0)await say(['P_who_more'],null);if(RUN!==run||busy)return;await ridPlay(k,i)};
   RUN.prompt=()=>give(clue,false);give(0,true);
   more.onclick=()=>{unlockAudio();FX.tap();if(busy||clue>=2)return;clue++;give(clue,false)};
@@ -2978,7 +2988,7 @@ async function mkExport(r){const name=`haathi-${r.type}-${r.d}.jpg`;let blob=nul
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&MK.mode)stopVoice()});
 
 /* ======================= RELEASE 9: child lock, steady sound, speed by age, problem report ======================= */
-const R9_VER='r10 / haathi-v45';
+const R9_VER='r11 / haathi-v46';
 /* device-wide switches (not per child): child lock, keep the screen on, lock guide seen */
 const DEV_KEY='haathi-device';
 function devS(){let d=null;try{d=JSON.parse(localStorage.getItem(DEV_KEY)||'null')}catch(e){}return Object.assign({lock:true,keepOn:true,guide:false},d||{})}
@@ -3065,7 +3075,7 @@ function uaShort(){const u=navigator.userAgent;const a=u.match(/Android ([\d.]+)
 function r9Report(){const d=devS();
   return ['Haathi problem report','What happened: '+(($('fx-what')&&$('fx-what').value.trim())||'(not written)'),'App: '+R9_VER,'Phone: '+uaShort(),
     'Screen: '+innerWidth+'x'+innerHeight+' @'+(Math.round(devicePixelRatio*100)/100)+(isStandalone()?' (installed app'+(matchMedia('(display-mode: fullscreen)').matches?', full screen)':', not full screen yet)'):' (in browser)'),
-    'Settings: age '+(S.profile?S.profile.age:'-')+', speed '+(S.settings.vspeed||'auto')+', language '+(S.settings.lang||'en')+', lock '+(d.lock!==false?'on':'off'),
+    'Settings: age '+(S.profile?S.profile.age:'-')+', speed '+(S.settings.vspeed||'auto')+', language '+HI_SECS.map(k=>k+' '+langOf(k)).join(' ')+', lock '+(d.lock!==false?'on':'off'),
     'Last screens: '+(TRAIL.join(' > ')||'-'),
     'Sound: '+(actx?actx.state+', '+actx.sampleRate+' Hz, '+BUF.size+' lines ready':'not started yet'),
     'Sound log: '+(AUDLOG.slice(-10).join(' | ')||'none'),
@@ -3162,6 +3172,43 @@ tbTried=function(p){tbTried9(p);if(!TB||TB.p!==p)return;const pg=TB.b.pages[p];i
   if(w&&!w.querySelector('.tb-q'))w.insertAdjacentHTML('beforeend',`<p class="tb-q">🐘 ${pg.q}</p>`);
   if(TB['q'+p])return;TB['q'+p]=1;const id=TB.b.id;
   setTimeout(async()=>{if(!TB||TB.p!==p||RECNOW)return;const u=await tbBlob(`books/audio/${id}_${p}q.mp3`);if(!u||!TB||TB.p!==p)return;stopVoice();tbStopAudio();tbAudio.src=u;tbAudio.play().catch(()=>{})},700)};
+/* ======================= RELEASE 11: Hindi, section by section ======================= */
+/* Grown-ups sets English or Hindi for five parts of the app: stories, Haathi's instructions, picture cards and facts,
+   maths and numbers, riddles and quizzes (see langOf near the top). Letters, phonics and English words always stay English.
+   A story in Hindi has its own text and narration (stories/pilot-hi.js, stories/audio-hi); a story without Hindi stays English.
+   Each story has an EN / हिं button; the choice holds for the rest of the visit, Grown-ups keeps the default. */
+const HSTO=()=>window.HAATHI_STORIES_HI||{};
+const stHasHi=id=>!!HSTO()[id];
+let stSessLang=null;
+{const sc=document.createElement('script');sc.src='stories/pilot-hi.js';sc.onload=()=>{if(!$('s-corner').hidden&&$('corner-title').textContent==='Bedtime Stories'&&!ST_SER)openStories()};document.head.appendChild(sc)}
+/* the Hindi story is the English one with its words swapped: same pictures, same taps, same questions in the same order */
+function stHindi(s){const h=HSTO()[s.id];if(!h)return s;const lab=h.lab||{};
+  const fixS=sp=>sp&&sp.replace(/=([^;|~!#%*<@]+)/g,(m,l)=>lab[l]?'='+lab[l]:m);
+  return Object.assign({},s,{title:h.title,moral:h.moral,talk:h.talk,words:h.words,lang:'hi',
+    cast:s.cast.map(c=>h.cast[c.k]?Object.assign({},c,{n:h.cast[c.k][0],d:h.cast[c.k][1]}):c),
+    pages:s.pages.map((p,i)=>{const q=h.pages[i],o=Object.assign({},p);if(p.s)o.s=fixS(p.s);
+      if(Array.isArray(q)){o.ask=q[0];o.opts=p.opts.map((op,j)=>[op[0],q[1][j]||op[1]]);o.yes=q[2]}
+      else if(q&&typeof q==='object'){o.ctx=q.ctx;o.t=q.t}else if(typeof q==='string')o.t=q;return o})})}
+function stSetLang(l){{const m=$('st-langmsg');if(m)m.remove()}if(!SR)return;const en=BEDTIME.find(x=>x.id===SR.id);if(!en)return;SR.lang=l==='hi'&&stHasHi(SR.id)?'hi':'en';SR.s=SR.lang==='hi'?stHindi(en):en;stLangBtn()}
+function stNote(msg){const old=$('st-langmsg');if(old)old.remove();const d=document.createElement('div');d.id='st-langmsg';d.className='st-langmsg';d.textContent=msg;$('s-story').appendChild(d);setTimeout(()=>d.remove(),2600)}
+function stLangBtn(){let b=$('st-lang');if(!b){b=document.createElement('button');b.id='st-lang';b.className='round st-lang';const n=$('st-night');n.parentNode.insertBefore(b,n);
+    b.onclick=()=>{if(!SR)return;unlockAudio();FX.tap();if(!stHasHi(SR.id)){stNote('This story is in English only for now. Hindi is coming.');return}
+      stStop();stSessLang=SR.lang==='hi'?'en':'hi';stSetLang(stSessLang);stPrefetch(SR.s);stRender()}}
+  const has=!!(SR&&stHasHi(SR.id)),hi=!!(SR&&SR.lang==='hi');b.textContent=hi?'हिं':'EN';b.classList.toggle('dim',!has);
+  b.setAttribute('aria-label',has?(hi?'Story in Hindi. Tap for English':'Story in English. Tap for Hindi'):'This story is in English only for now')}
+/* audio: the Hindi narration sits in stories/audio-hi; a Sanskrit verse is the same in both, so it comes from stories/audio */
+stUrl=key=>(SR&&SR.lang==='hi'&&!/_sh$/.test(key)?'stories/audio-hi/':'stories/audio/')+key+'.mp3';
+stBlob=async function(key){if(!SR)return null;const r0=SR,url=stUrl(key);r0.blobs=r0.blobs||{};if(r0.blobs[url])return r0.blobs[url];
+  try{const r=await fetch(url);if(!r.ok)throw 0;const u=URL.createObjectURL(await r.blob());r0.blobs[url]=u;return u}catch(e){return null}};
+const stPrefetch10=stPrefetch;
+stPrefetch=function(s){if(SR&&SR.id===s.id&&!SR.lang){stSetLang(stSessLang||langOf('stories'));s=SR.s}return stPrefetch10(s)};
+const stRender10=stRender;
+stRender=function(){stRender10();stLangBtn()};
+/* the shelf marks stories that can be heard in Hindi, and shows their Hindi title when stories are set to Hindi */
+const stCardEl10=stCardEl;
+stCardEl=function(s,extra){const hiOn=stHasHi(s.id)&&langOf('stories')==='hi';const t=stCardEl10(hiOn?stHindi(s):s,extra);if(stHasHi(s.id)){const c=t.querySelector('.st-cover');if(c)c.insertAdjacentHTML('beforeend','<span class="st-hib" title="Also in Hindi">हिं</span>');
+}return t};
+const R11T={langOf,hiLangs,hiKey,hiCards,stHindi,stSetLang,stHasHi,HSTO,ridText};
 /* ======================= BOOT ======================= */
 if(S.profile&&S.placed!==3)placeByAge();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();stopVoice();sync(false);document.querySelectorAll('canvas').forEach(c=>c.dispatchEvent(new PointerEvent('pointercancel')))}else{if(actx&&actx.state!=='running')wakeAudio();wakeLockOn()}});
@@ -3169,5 +3216,6 @@ window.addEventListener('pageshow',()=>{if(actx&&actx.state!=='running')wakeAudi
 document.addEventListener('pointerdown',()=>{if(actx&&actx.state!=='running')actx.resume()},{passive:true});
 window.__haathi={MERGE,REPL,mergeRound,micOn,cornerNode,cornerLocked,stPilotMerge,openStory,openStories,SR:()=>SR,BEDTIME,tierOf:id=>tierOf(kindOfId(id),id),newUI:v=>{if(v!=null)NEWUI=!!v;return NEWUI},composeAdv,go,ACT,roundDone:ok=>roundDone(ok),RUN:()=>RUN,curChapter,placeByAge:()=>placeByAge(),SK,LS,CS,DIG,PREP,DOTPICS,S:()=>S,compose,learn,startRun,sceneHTML,openStory,r5:{sgPick,sgOpen,sgPending,r5WeekText,r5Areas,r5Insight,gsCards,SG_T,SG_BANK},r6:{tbOpen,tbS,tbLevel,TB:()=>TB,tbOfferDue,tbPick,scene2,TBOOKS,ndIcon},r7:{BLEND_W,RID,AO,DH_FOOD,pureSnd,openShelf,dNode},r8:{MK,mkOpen,mkList,mkDone,mkAdd,mkPut,mkDel,mkKid},r9:R9T};
 window.__haathi&&(window.__haathi.r10={tbOpen,openSeries,ST_SER:()=>ST_SER,TB:()=>TB});
+window.__haathi&&(window.__haathi.r11=R11T);
 go('start');
 })();

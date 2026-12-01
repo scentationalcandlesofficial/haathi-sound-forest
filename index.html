@@ -834,6 +834,20 @@ input,select{font:inherit;font-size:19px;padding:9px 12px;border-radius:14px;bor
 .st-notepop b{color:#a0611a}.st-notepop p{margin:6px 0 10px}
 #s-story.night .st-noteb{background:#3a3260;color:#f3d9a4}
 .tb-q{margin:8px auto 0;font-family:var(--f-display);font-size:18px;color:#a0611a;text-align:center;animation:pop .4s ease}
+/* R11: Hindi section switches, story language button */
+.lang-set .lab{font-family:var(--f-display);font-weight:700}
+.hi-beta{display:inline-block;margin-left:6px;font-family:var(--f-body,inherit);font-weight:600;font-size:12px;background:#fff3d6;color:#8a5a00;border-radius:10px;padding:2px 8px;vertical-align:middle}
+.lang-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lang-row label{font-family:inherit!important;font-weight:600!important;font-size:15px}
+.lang-row label{flex:1}.lang-row select{flex:none;width:128px}
+.lang-set .note{margin:4px 0 0;font-size:13px}
+#s-story .topbar .st-lang{font-family:var(--f-display);font-weight:800;font-size:17px;color:var(--ink,#234)}
+#s-story .topbar .st-lang.dim{opacity:.45}
+#s-story.night .topbar .st-lang{background:#3a3260;color:#f3d9a4}
+@media (max-width:380px){#s-story .topbar{gap:4px}#s-story .topbar .round{width:44px;height:44px}}
+.st-langmsg{position:fixed;left:50%;top:76px;transform:translateX(-50%);background:#2d2a4a;color:#fff;font-size:14px;padding:10px 14px;border-radius:14px;z-index:30;max-width:86%;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.st-card .st-cover{position:relative}
+.st-hib{position:absolute;left:6px;top:6px;background:#fff;color:#c2410c;font-weight:800;font-size:13px;line-height:1;padding:4px 7px;border-radius:9px;box-shadow:0 2px 0 rgba(0,0,0,.15)}
 </style>
 
 </head>
@@ -981,7 +995,7 @@ input,select{font:inherit;font-size:19px;padding:9px 12px;border-radius:14px;bor
     <div class="panel" id="set-panel"><h3>Settings</h3>
       <div class="field"><label for="ps-name">Nickname</label><input id="ps-name" maxlength="16"></div>
       <div class="field"><label for="ps-age">Age</label><select id="ps-age"><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></div>
-      <div class="field"><label for="ps-lang">Spoken instructions</label><select id="ps-lang"><option value="en">English (with some Hindi praise)</option><option value="hi">हिंदी / Hinglish (letters and words stay English)</option></select></div>
+      <div class="field lang-set"><span class="lab">Haathi speaks in <span class="hi-beta">Hindi is being checked</span></span><div class="lang-row"><label for="ps-lang-stories">Stories</label><select id="ps-lang-stories"><option value="en">English</option><option value="hi">हिंदी</option></select></div><div class="lang-row"><label for="ps-lang-games">Haathi's instructions</label><select id="ps-lang-games"><option value="en">English</option><option value="hi">हिंदी</option></select></div><div class="lang-row"><label for="ps-lang-cards">Picture cards and facts</label><select id="ps-lang-cards"><option value="en">English</option><option value="hi">हिंदी</option></select></div><div class="lang-row"><label for="ps-lang-maths">Maths and numbers</label><select id="ps-lang-maths"><option value="en">English</option><option value="hi">हिंदी</option></select></div><div class="lang-row"><label for="ps-lang-quiz">Riddles and quizzes</label><select id="ps-lang-quiz"><option value="en">English</option><option value="hi">हिंदी</option></select></div><p class="note">Letters, phonics and English words always stay in English. Hindi is new and a family member is still checking it, so a few lines may sound odd. Tell us through "Report a problem" if one does. Each story also has its own EN / हिं button.</p></div>
       <div class="field"><label for="ps-vspeed">Haathi's speed</label><select id="ps-vspeed"><option value="auto">Set by age (a bit slower for ages 3 and 4)</option><option value="normal">Normal</option><option value="slow">A bit slower</option><option value="slower">Slow</option></select>
         <button class="pill-btn small" id="ps-hearspeed" type="button" style="align-self:flex-start;margin-top:6px">🔊 Hear this speed</button></div>
       <div class="field"><label for="ps-limit">Session limit</label><select id="ps-limit"><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option></select></div>

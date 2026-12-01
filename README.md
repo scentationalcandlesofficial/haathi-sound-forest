@@ -10,7 +10,7 @@ A phonics, maths and writing game for children aged 3 to 7, made India-first.
 - Writing extras: letter families (curly, ladder, robot, zigzag), picture to first letter, copy a word (5+), copy a sentence (6+), rangoli/sand/chalkboard writing.
 - Maths extras: number line, even and odd (6+), equal groups for tables of 2, 5 and 10 (7), picture graphs, days and months (6+).
 - Rewards: a sticker after every game (40 to collect), days-played streak, and Haathi's wardrobe that unlocks with days played. Movement breaks after every 3 games (can be turned off).
-- Voice: English by default with some Hindi praise. Grown-ups can switch spoken instructions to Hindi/Hinglish (`clips-hi.js`, loaded only when chosen). Letters, words and numbers stay in English.
+- Voice: English by default with some Hindi praise. Grown-ups can set Hindi narration section by section (stories, Haathi's instructions, picture cards and facts, maths and numbers, riddles and quizzes). Each section's Hindi clips are a separate file in `hi/`, loaded only when that section is set to Hindi. Letters, phonics and English words always stay in English.
 - Picture Cards corner: 18 decks of flash cards (fruits, vegetables, Indian food, vehicles, animals, birds and more), each with Picture cards, Find the card, Memory cards and, for animals and birds, Whose voice?
 - Bedtime Stories: 54 narrated picture-book stories: Ramayana (10 episodes, following Valmiki), Mahabharata (10 episodes, following Vyasa), Bhagavad Gita (6 lessons, each with its Sanskrit shloka and meaning), Puranas and folk (with sources shown), Panchatantra, Aesop, folk, Feelings, Clever and funny, Sleepy; for age 3+ and 5+, a drawn picture on every page, words lit up as they are read, night mode, 'I'll read' mode (no sound) and Lights off (audio only). Story audio (stories/audio, about 16 MB) downloads only when a story is opened, then works offline. Story time does not count towards the game time limit.
 - Reading (11 games, ages 6 to 7, or 5 when letters are strong): read and match, picture to word, jumbled words, fill the gap, listen and spell, sight words, finish the sentence, mini crossword, word search, rhyming words, sh/ch/th. Words grow from 3 to 5 letters as the child improves. At 6+ the Letters corner becomes Reading.
@@ -26,6 +26,8 @@ No accounts, no ads, no tracking. Progress and recordings stay on the device. No
 - `index.html`: page and styles
 - `app.js`: game logic and learning engine
 - `clips.js`: built-in voice lines (computer voice, sentences and numbers only)
+- `hi/clips-hi-*.js`: Hindi voice lines, one file per section; `stories/pilot-hi.js` and `stories/audio-hi/`: Hindi stories; `riddles/audio-hi/`: Hindi riddles
+- `tools/hindi/`: the Hindi text (one JSON per part), the voice script and the bundler, so the Hindi can be rebuilt or corrected
 - `sw.js`, `manifest.json`: offline support and home-screen install
 
 ## How the game improves from families' feedback
@@ -157,6 +159,17 @@ From the three review docs approved on 1 Dec 2026 ("review and sample rewrites",
 - **Starter books (Tiny books level 0):** the six word-list books are now tiny stories of 5 pages (a want, a repeat, a surprise). After the child reads page 3 or 4, Haathi asks one question ("What will happen to the sugarcane?").
 - **Fix:** "Bharata and the Sandals" showed the text ":dash" on its first page.
 - **Files:** story text in `gen/stories/pilot_b5.py` (applied on top of batches 1 to 4), narration regenerated only for clips whose words changed (voice af_heart), starter books in `gen/books/books.py`, app code in the Release 10 block of `app.js` (copy in `gen/r10_block.js`). Cache `haathi-v45`.
+
+## Release 11 (Hindi, section by section; batch 2 and stories for ages 3 to 4)
+
+Asked for on 1 Dec 2026: Hindi narration chosen per section, stories in Hindi too. Voice B (Kokoro `hf_beta`), chosen by Lavanya, for all Hindi. Marked "Hindi is being checked" until Lavanya has reviewed every line.
+
+- **Grown-ups > Settings:** five switches, English or हिंदी: Stories, Haathi's instructions, Picture cards and facts, Maths and numbers, Riddles and quizzes. A family that had the old single Hindi switch on gets all five set to Hindi.
+- **Stories:** the 19 stories for ages 3 to 4 are in Hindi: text on the page, narration, questions and answers, the words to tap, the last page, and the names on the pictures. Each story has an EN / हिं button in its top bar; the choice holds until the app is closed. Stories not yet translated stay English and the button says so. The shelf marks Hindi stories with a हिं badge and shows their Hindi titles when Stories is set to Hindi. A Sanskrit verse plays the same recording in both languages.
+- **Picture cards:** the Hindi name, then the English name. **Maths:** numbers 0 to 100, clock times (डेढ़, ढाई, साढ़े) and story sums in Hindi words. **Quizzes and riddles:** all 107 true/false lines, the pick and sort games, and the 76 "Who am I?" riddles, with clue text on screen in Hindi.
+- **Instructions:** the 348 earlier Hindi lines re-recorded in voice B (the batch 1 words, with its 14 small spelling fixes) and 61 new lines worded to fit the order the app joins them in.
+- **Not in Hindi yet:** stories for age 5, ages 6 to 7 and the series (next batches); captions on screen in games stay English; Hindi reading games come later (phase 2).
+- **Files:** `hi/clips-hi-games.js`, `-cards.js`, `-maths.js`, `-quiz.js` (replace `clips-hi.js`), `stories/pilot-hi.js`, `stories/audio-hi/`, `riddles/audio-hi/`; sources and scripts in `tools/hindi/`; app code in the Release 11 block of `app.js` plus `langOf`/`hiKey` near the top. Cache `haathi-v46`.
 
 ### Backup of the old app
 The last version before the redesign is kept as the branch `classic-backup-2026-11-12` in this repository. To put it back on the main link: `git checkout origin/classic-backup-2026-11-12 -- .`, commit and push. As an emergency fallback on a single phone, opening the app with `?new=0` shows the old map again and `?new=1` returns to the new design.
