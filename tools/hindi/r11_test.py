@@ -48,8 +48,8 @@ with sync_playwright() as p:
             pg.screenshot(path='/home/claude/hindi-work/test/settings_phone.png')
         # shelf
         pg.evaluate(H + '.go("corner");' + H + '.openStories()'); pg.wait_for_timeout(800)
-        nb = pg.locator('.st-hib').count(); ok(nb >= 22, f'shelf shows Hindi badges on standalone stories: {nb}')
-        t = pg.locator('.st-card b').first.inner_text(); ok(any('ऀ' <= ch <= 'ॿ' for ch in t), f'first card title in Hindi: {t}')
+        nb = pg.locator('.st-hib').count(); ok(nb >= 15, f'shelf shows Hindi badges on standalone stories: {nb}')
+        t = ' '.join(pg.locator('.st-card b').all_inner_texts()); ok('प्यासा कौआ' in t, 'Hindi titles on the shelf')
         if dev['n'] == 'phone': pg.screenshot(path='/home/claude/hindi-work/test/shelf_phone.png')
         # a Hindi story
         reqs.clear()
@@ -77,13 +77,21 @@ with sync_playwright() as p:
         pg.evaluate(H + '.SR().p=6;document.getElementById("st-next").click()'); pg.wait_for_timeout(600)
         ok('शिकारी' in pg.locator('#st-pic').inner_html(), 'picture label Hunter shown as शिकारी')
         # an age-5 story (batch 3): Hindi title and translated picture labels
-        reqs.clear(); pg.evaluate(H + '.openStory("axe2")'); pg.wait_for_timeout(600)
-        ok(pg.locator('#st-title').inner_text() == 'ईमानदार लकड़हारा', 'age-5 story title in Hindi')
-        pg.evaluate(H + '.SR().p=3;document.getElementById("st-next").click()'); pg.wait_for_timeout(600)
-        ok('सोना' in pg.locator('#st-pic').inner_html(), 'picture label gold shown as सोना')
-        ok(any('stories/audio-hi/axe2_' in u for u in reqs), 'age-5 Hindi narration requested')
+        reqs.clear(); pg.evaluate(H + '.openStory("nani2")'); pg.wait_for_timeout(600)
+        ok(pg.locator('#st-title').inner_text() == 'नानी की याद', 'age-5 story title in Hindi')
+        pg.evaluate(H + '.SR().p=7;document.getElementById("st-next").click()'); pg.wait_for_timeout(600)
+        ok('नानी' in pg.locator('#st-pic').inner_html(), 'picture label Nani shown as नानी')
+        ok(any('stories/audio-hi/nani2_' in u for u in reqs), 'age-5 Hindi narration requested')
+        # release 12: stories with gods are off the shelf
+        held = pg.evaluate(H + '.r12.ST_HOLD.size'); ok(held == 48, f'hold list has 24 stories (ids and old ids): {held}')
+        pg.evaluate(H + '.go("corner");' + H + '.openStories()'); pg.wait_for_timeout(500)
+        ok(pg.locator('.st-holdnote').count() == 1, 'shelf explains the gods stories are being redrawn')
+        titles = ' '.join(pg.locator('.st-card b').all_inner_texts()); ok(not any(x in titles for x in ['Ganesha','गणेश','Hanuman','हनुमान','Krishna','कृष्ण','Squirrel','गिलहरी','Woodcutter','लकड़हारा']), 'no god stories on the shelf')
+        ok('Ramayana' not in titles, 'Ramayana series tile is gone while hidden')
+        pg.evaluate(H + '.openStory("gmoon2")'); pg.wait_for_timeout(300)
+        ok(not pg.evaluate('!document.getElementById("s-story").hidden'), 'a hidden story cannot be opened')
         # a story without Hindi stays English, button dimmed
-        pg.evaluate(H + '.openStory("ram4b")'); pg.wait_for_timeout(600)
+        pg.evaluate(H + '.openStory("jackal2")'); pg.wait_for_timeout(600)
         ok(pg.locator('#st-lang').get_attribute('class').find('dim') >= 0, 'story without Hindi: button dimmed')
         pg.locator('#st-lang').click(); pg.wait_for_timeout(300)
         ok(pg.locator('#st-langmsg').count() == 1, 'tapping it explains Hindi is coming')

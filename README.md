@@ -175,5 +175,9 @@ Asked for on 1 Dec 2026: Hindi narration chosen per section, stories in Hindi to
 
 The 17 stories for age 5 are in Hindi too (Panchatantra and folk tales, Ramayana 2, 3, 7 and 8, Mahabharata 4 and 8, Gita 1, 2, 3 and 6), same voice and same rules as the ages 3 to 4 batch. Text in `tools/hindi/stories_B*.json`, narration in `stories/audio-hi/`. No app code changed: a story gets the EN / हिं button and the हिं badge as soon as its Hindi is in `stories/pilot-hi.js`. Still English: ages 6 to 7 and the rest of the series.
 
+## Release 12 (stories with gods off the shelf while they are redrawn)
+
+Review on 1 Dec 2026: every god in the stories was a plain emoji (Ganesha the same crowned elephant as Gajraj and close to Haathi, Rama the same prince as Akbar, Hanuman the same monkey as Chiku, Krishna an ordinary boy). Agreed: hide those 24 stories until each god has an approved drawing in its traditional form, call Hanuman and Rama's army "vanara" instead of "monkey", and replace the foreign-looking figures (wizard-hat sage, genie Yaksha, Japanese-ogre Ravana, Chinese-dragon Surasa, crowned Gajraj). The shelf says the stories are being redrawn. The list is `ST_HOLD` in the Release 12 block of `app.js`. Cache `haathi-v47`.
+
 ### Backup of the old app
 The last version before the redesign is kept as the branch `classic-backup-2026-11-12` in this repository. To put it back on the main link: `git checkout origin/classic-backup-2026-11-12 -- .`, commit and push. As an emergency fallback on a single phone, opening the app with `?new=0` shows the old map again and `?new=1` returns to the new design.
