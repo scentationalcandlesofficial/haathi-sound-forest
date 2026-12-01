@@ -1,0 +1,134 @@
+{
+ "_comment": "EXAMPLE of the output format. The words are the current ones; a real rewrite may change them. 'img' is the file name of the painted picture for that page: <id>_<page index>.png, counting every page from 0, including question pages (which have no picture of their own: the app shows the picture of the page before).",
+ "id": "gmoon2v3",
+ "replaces": "gmoon2",
+ "title": "Ganesha and the Moon",
+ "group": "Puranas and folk",
+ "band": "3 to 4",
+ "age": 3,
+ "series": null,
+ "ep": null,
+ "source": "Traditional Ganesha tale, told at Ganesh Chaturthi",
+ "note": "Families tell this story at Ganesh Chaturthi, the festival of Ganesha's birthday. On that night, many people do not look at the Moon, to remember what happened.",
+ "cast": [
+  {
+   "k": "ganesha",
+   "n": "Ganesha",
+   "d": "who loves sweet modaks",
+   "char": "ganesha"
+  },
+  {
+   "k": "mouse",
+   "n": "Mushak",
+   "d": "Ganesha's little mouse",
+   "char": "mushak"
+  },
+  {
+   "k": "moon",
+   "n": "The Moon",
+   "d": "who is proud of his bright face",
+   "char": "moon"
+  }
+ ],
+ "words": {
+  "modaks": "A modak is a sweet dumpling filled with coconut and jaggery. It is Ganesha's favourite sweet."
+ },
+ "pages": [
+  {
+   "t": "Today was a very happy day. It was Ganesha's birthday! Everyone came with gifts of sweet, round {modaks}.",
+   "pic": "Ganesha's birthday in a festive courtyard: Ganesha (character sheet) sits smiling on a low red seat; friends and family carry plates of round white modaks; marigold garlands, diyas and a rangoli. Warm morning light.",
+   "img": "gmoon2v3_0.png"
+  },
+  {
+   "t": "Ganesha loved modaks more than anything. He ate one. He ate two. He ate ten. He ate twenty!",
+   "pic": "Close-up: Ganesha happily eating modaks from a big brass plate; Mushak the mouse nibbles a crumb beside him. Joyful, never greedy or gross.",
+   "img": "gmoon2v3_1.png"
+  },
+  {
+   "t": "That night, Ganesha rode home on his friend, the little mouse. His tummy was very, very full. Wobble, wobble, wobble.",
+   "pic": "Night. Ganesha rides home on Mushak along a moonlit forest path. His tummy is round and full; Mushak walks with a little wobble. The full Moon, with a gentle face, hangs in the sky.",
+   "img": "gmoon2v3_2.png"
+  },
+  {
+   "t": "Suddenly, a snake slid across the path. Hiss! The little mouse jumped with fright.",
+   "pic": "A small green snake slides across the path. Mushak jumps back in surprise. Ganesha holds on calmly. The snake is surprising, not scary.",
+   "img": "gmoon2v3_3.png"
+  },
+  {
+   "t": "Down tumbled Ganesha. Plop! And out rolled the modaks, all over the road.",
+   "pic": "Ganesha has slipped down to sit on the path, dignified and unhurt. The round modaks roll away across the road; Mushak looks worried. The rolling sweets are the focus, not the fall.",
+   "img": "gmoon2v3_4.png"
+  },
+  {
+   "t": "High in the sky, the Moon saw it all. He laughed and laughed. 'Ha, ha, ha! What a funny, round tummy!'",
+   "pic": "The Moon high in the sky laughs, proud of its shining face. Ganesha below looks up, calm. It is clear the Moon is the one behaving badly.",
+   "img": "gmoon2v3_5.png"
+  },
+  {
+   "ask": "Is it kind to laugh when someone falls down?",
+   "opts": [
+    [
+     "👍",
+     "Yes"
+    ],
+    [
+     "👎",
+     "No"
+    ]
+   ],
+   "ok": 1,
+   "yes": "No. It hurts their feelings."
+  },
+  {
+   "t": "Ganesha felt sad, and then he felt cross. 'It is not kind to laugh when someone falls,' he said.",
+   "pic": "Ganesha stands tall and calm, one hand raised as he speaks to the Moon. Serious but kind, never angry-looking.",
+   "img": "gmoon2v3_7.png"
+  },
+  {
+   "t": "'Moon, you are too proud of your bright face. Because you laughed at me, you will lose your shine.' And the Moon went dark.",
+   "pic": "The Moon has gone dark, only a faint outline among the stars. Ganesha stands below, steady.",
+   "img": "gmoon2v3_8.png"
+  },
+  {
+   "t": "The Moon was very sorry. 'Please forgive me, Ganesha,' he begged. 'I will never laugh at anyone again.'",
+   "pic": "The dark Moon looks sorry, eyes lowered, asking to be forgiven.",
+   "img": "gmoon2v3_9.png"
+  },
+  {
+   "t": "Ganesha had a kind heart. 'I forgive you,' he said. 'You will grow small, night by night, and then grow big and bright again.'",
+   "pic": "Ganesha smiles kindly with his blessing hand raised. The Moon begins to glow again as a thin crescent.",
+   "img": "gmoon2v3_10.png"
+  },
+  {
+   "t": "And that is why the Moon changes shape every month. Look up tonight. Is the Moon big, or is it small?",
+   "pic": "Over the flat roofs of an Indian village at night, the Moon's shapes across the sky from thin crescent to full. A child on a rooftop points up.",
+   "img": "gmoon2v3_11.png"
+  },
+  {
+   "ask": "What should we do when a friend falls down?",
+   "opts": [
+    [
+     "🤝",
+     "Help them up"
+    ],
+    [
+     "😂",
+     "Laugh at them"
+    ]
+   ],
+   "ok": 0,
+   "yes": "Yes! We help them up."
+  }
+ ],
+ "moral": "Do not laugh when someone falls. Help them up instead.",
+ "talk": "What can we do when a friend falls down?",
+ "cover": {
+  "pic": "Ganesha holding a plate of modaks, Mushak at his feet, the Moon smiling softly behind them in an evening sky. Leave calm space at the top. No text.",
+  "img": "gmoon2v3_cover.png"
+ },
+ "checks": {
+  "words_per_page_max": 24,
+  "tap_words_in_text": true,
+  "gods_iconography": "ganesha: crown, one broken tusk, modak, Mushak, red sash, yellow dhoti"
+ }
+}
