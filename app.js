@@ -2990,7 +2990,7 @@ async function mkExport(r){const name=`haathi-${r.type}-${r.d}.jpg`;let blob=nul
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&MK.mode)stopVoice()});
 
 /* ======================= RELEASE 9: child lock, steady sound, speed by age, problem report ======================= */
-const R9_VER='r12 / haathi-v47';
+const R9_VER='r12.1 / haathi-v48';
 /* device-wide switches (not per child): child lock, keep the screen on, lock guide seen */
 const DEV_KEY='haathi-device';
 function devS(){let d=null;try{d=JSON.parse(localStorage.getItem(DEV_KEY)||'null')}catch(e){}return Object.assign({lock:true,keepOn:true,guide:false},d||{})}
@@ -3215,16 +3215,16 @@ const R11T={langOf,hiLangs,hiKey,hiCards,stHindi,stSetLang,stHasHi,HSTO,ridText}
 /* The gods in these stories were drawn with plain emoji (Ganesha as a crowned elephant like Gajraj and Haathi, Rama as the
    same prince as Akbar, Hanuman as the same monkey as Chiku). Agreed on 1 Dec 2026: hide them until each god has an approved
    drawing in its traditional form. Remove ids from ST_HOLD to bring a story back. */
-const ST_HOLD=new Set(["gmoon2","grace2","butter2","squirrel2","hsun2","govardhan2","dhruva2","sudama2","ram1b","ram2b","ram3b","ram4b","ram5b","ram6b","ram7b","ram8b","ram9b","ram10b","mb5b","mb7b","mb8b","mb9b","mb10b","axe2",
-  "ganesha_moon","ganesha_race","krishna_butter","squirrel_rama","hanuman_sun","govardhan","dhruva","sudama","ram1","ram2","ram3","ram4","ram5","ram6","ram7","ram8","ram9","ram10","mb5","mb7","mb8","mb9","mb10","woodcutter"]);
+/* approved 1 Dec 2026: the drawn gods are in, every story is back. Put ids here to hold a story again. */
+const ST_HOLD=new Set([]);
 function stHoldPrune(){for(let i=BEDTIME.length-1;i>=0;i--)if(ST_HOLD.has(BEDTIME[i].id))BEDTIME.splice(i,1)}
 const stHoldNote='<p class="card-note st-holdnote">Stories with Ganesha, Krishna, Rama, Hanuman and other gods are being redrawn, so that each god looks the way families know them. They will be back soon.</p>';
 const openStories12=openStories;
-openStories=function(){stHoldPrune();openStories12();const b=$('corner-body');if(b&&!b.querySelector('.st-holdnote')){const tip=[...b.querySelectorAll('.card-note')].pop();if(tip)tip.insertAdjacentHTML('beforebegin',stHoldNote);else b.insertAdjacentHTML('beforeend',stHoldNote)}};
+openStories=function(){stHoldPrune();openStories12();const b=$('corner-body');if(ST_HOLD.size&&b&&!b.querySelector('.st-holdnote')){const tip=[...b.querySelectorAll('.card-note')].pop();if(tip)tip.insertAdjacentHTML('beforebegin',stHoldNote);else b.insertAdjacentHTML('beforeend',stHoldNote)}};
 const openSeries12=openSeries;
 openSeries=function(name,fromChip,chips){stHoldPrune();if(!BEDTIME.some(s=>s.series===name)){const b=$('corner-body');if(!fromChip)b.innerHTML='';
     b.insertAdjacentHTML('beforeend',stHoldNote);if(!fromChip){const back=document.createElement('button');back.className='pill-btn st-serback';back.textContent='← All stories';back.onclick=()=>{FX.tap();openStories()};b.prepend(back)}return}
-  openSeries12(name,fromChip,chips);const b=$('corner-body');if(b&&!b.querySelector('.st-holdnote'))b.insertAdjacentHTML('beforeend',stHoldNote)};
+  openSeries12(name,fromChip,chips);const b=$('corner-body');if(ST_HOLD.size&&b&&!b.querySelector('.st-holdnote'))b.insertAdjacentHTML('beforeend',stHoldNote)};
 const openStory12=openStory;
 openStory=function(id){stHoldPrune();if(ST_HOLD.has(id))return;return openStory12(id)};
 const R12T={ST_HOLD,stHoldPrune};
