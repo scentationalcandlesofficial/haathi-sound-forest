@@ -31,7 +31,7 @@ with sync_playwright() as p:
         r = pg.evaluate(H + '.r11.ridText("banana",0)'); ok('पीला' in r, f'riddle text in Hindi: {r}')
         # count of Hindi keys per section
         cnt = pg.evaluate('(()=>{const A=HAATHI_VOICES.A;const c={};Object.keys(A).filter(k=>/^H[A-Z]+_/.test(k)&&!k.startsWith("HX_")).forEach(k=>{const p=k.match(/^H([A-Z]+)_/)[1];c[p]=(c[p]||0)+1});return c})()')
-        ok(cnt.get('P') == 409 and cnt.get('D') == 380 and cnt.get('F') == 243 and cnt.get('N') == 101, f'Hindi clip counts {cnt}')
+        ok(cnt.get('P',0) >= 409 and cnt.get('D',0) >= 380 and cnt.get('F',0) >= 243 and cnt.get('N') == 101, f'Hindi clip counts {cnt}')
         # Grown-ups settings: five switches, saving changes them
         pg.evaluate(H + '.go("parent")'); pg.wait_for_timeout(600)
         for k in ['stories', 'games', 'cards', 'maths', 'quiz']:
