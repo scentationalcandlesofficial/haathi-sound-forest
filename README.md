@@ -168,8 +168,12 @@ Asked for on 1 Dec 2026: Hindi narration chosen per section, stories in Hindi to
 - **Stories:** the 19 stories for ages 3 to 4 are in Hindi: text on the page, narration, questions and answers, the words to tap, the last page, and the names on the pictures. Each story has an EN / हिं button in its top bar; the choice holds until the app is closed. Stories not yet translated stay English and the button says so. The shelf marks Hindi stories with a हिं badge and shows their Hindi titles when Stories is set to Hindi. A Sanskrit verse plays the same recording in both languages.
 - **Picture cards:** the Hindi name, then the English name. **Maths:** numbers 0 to 100, clock times (डेढ़, ढाई, साढ़े) and story sums in Hindi words. **Quizzes and riddles:** all 107 true/false lines, the pick and sort games, and the 76 "Who am I?" riddles, with clue text on screen in Hindi.
 - **Instructions:** the 348 earlier Hindi lines re-recorded in voice B (the batch 1 words, with its 14 small spelling fixes) and 61 new lines worded to fit the order the app joins them in.
-- **Not in Hindi yet:** stories for age 5, ages 6 to 7 and the series (next batches); captions on screen in games stay English; Hindi reading games come later (phase 2).
+- **Not in Hindi yet:** stories for ages 6 to 7 and the rest of the series (next batch; age 5 came in 11.1); captions on screen in games stay English; Hindi reading games come later (phase 2).
 - **Files:** `hi/clips-hi-games.js`, `-cards.js`, `-maths.js`, `-quiz.js` (replace `clips-hi.js`), `stories/pilot-hi.js`, `stories/audio-hi/`, `riddles/audio-hi/`; sources and scripts in `tools/hindi/`; app code in the Release 11 block of `app.js` plus `langOf`/`hiKey` near the top. Cache `haathi-v46`.
+
+### Release 11.1 (Hindi stories for age 5)
+
+The 17 stories for age 5 are in Hindi too (Panchatantra and folk tales, Ramayana 2, 3, 7 and 8, Mahabharata 4 and 8, Gita 1, 2, 3 and 6), same voice and same rules as the ages 3 to 4 batch. Text in `tools/hindi/stories_B*.json`, narration in `stories/audio-hi/`. No app code changed: a story gets the EN / हिं button and the हिं badge as soon as its Hindi is in `stories/pilot-hi.js`. Still English: ages 6 to 7 and the rest of the series.
 
 ### Backup of the old app
 The last version before the redesign is kept as the branch `classic-backup-2026-11-12` in this repository. To put it back on the main link: `git checkout origin/classic-backup-2026-11-12 -- .`, commit and push. As an emergency fallback on a single phone, opening the app with `?new=0` shows the old map again and `?new=1` returns to the new design.

@@ -48,7 +48,7 @@ with sync_playwright() as p:
             pg.screenshot(path='/home/claude/hindi-work/test/settings_phone.png')
         # shelf
         pg.evaluate(H + '.go("corner");' + H + '.openStories()'); pg.wait_for_timeout(800)
-        nb = pg.locator('.st-hib').count(); ok(nb >= 15, f'shelf shows Hindi badges: {nb}')
+        nb = pg.locator('.st-hib').count(); ok(nb >= 22, f'shelf shows Hindi badges on standalone stories: {nb}')
         t = pg.locator('.st-card b').first.inner_text(); ok(any('ऀ' <= ch <= 'ॿ' for ch in t), f'first card title in Hindi: {t}')
         if dev['n'] == 'phone': pg.screenshot(path='/home/claude/hindi-work/test/shelf_phone.png')
         # a Hindi story
@@ -76,8 +76,14 @@ with sync_playwright() as p:
         pg.evaluate(H + '.openStory("ant2")'); pg.wait_for_timeout(500)
         pg.evaluate(H + '.SR().p=6;document.getElementById("st-next").click()'); pg.wait_for_timeout(600)
         ok('शिकारी' in pg.locator('#st-pic').inner_html(), 'picture label Hunter shown as शिकारी')
+        # an age-5 story (batch 3): Hindi title and translated picture labels
+        reqs.clear(); pg.evaluate(H + '.openStory("axe2")'); pg.wait_for_timeout(600)
+        ok(pg.locator('#st-title').inner_text() == 'ईमानदार लकड़हारा', 'age-5 story title in Hindi')
+        pg.evaluate(H + '.SR().p=3;document.getElementById("st-next").click()'); pg.wait_for_timeout(600)
+        ok('सोना' in pg.locator('#st-pic').inner_html(), 'picture label gold shown as सोना')
+        ok(any('stories/audio-hi/axe2_' in u for u in reqs), 'age-5 Hindi narration requested')
         # a story without Hindi stays English, button dimmed
-        pg.evaluate(H + '.openStory("monkey2")'); pg.wait_for_timeout(600)
+        pg.evaluate(H + '.openStory("ram4b")'); pg.wait_for_timeout(600)
         ok(pg.locator('#st-lang').get_attribute('class').find('dim') >= 0, 'story without Hindi: button dimmed')
         pg.locator('#st-lang').click(); pg.wait_for_timeout(300)
         ok(pg.locator('#st-langmsg').count() == 1, 'tapping it explains Hindi is coming')
