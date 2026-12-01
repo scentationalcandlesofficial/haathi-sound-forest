@@ -2978,7 +2978,7 @@ async function mkExport(r){const name=`haathi-${r.type}-${r.d}.jpg`;let blob=nul
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&MK.mode)stopVoice()});
 
 /* ======================= RELEASE 9: child lock, steady sound, speed by age, problem report ======================= */
-const R9_VER='r9.4 / haathi-v44';
+const R9_VER='r10 / haathi-v45';
 /* device-wide switches (not per child): child lock, keep the screen on, lock guide seen */
 const DEV_KEY='haathi-device';
 function devS(){let d=null;try{d=JSON.parse(localStorage.getItem(DEV_KEY)||'null')}catch(e){}return Object.assign({lock:true,keepOn:true,guide:false},d||{})}
@@ -3111,11 +3111,63 @@ ACT.hidden=()=>{const t=fresh('hid',ALPHA);const opts=shuffle([t,...others(ALPHA
   requestAnimationFrame(place);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(place)};
 const R9T={trap:()=>({trapDepth,cw:!!cw}),vSpeed,tStretch,devS,devSet,r9Back,r9Report,lockSteps,BUF:()=>BUF,AUDLOG,ERRLOG,TRAIL,decodeOne,cardNode,setRounds:()=>setRounds(),wakeAudio,lockOn,sndHint,showLockGuide};
 
+/* ======================= RELEASE 10: approved story rewrites, notes for grown-ups, shelf by age, series in order ======================= */
+/* The "where this story comes from" pages are no longer read aloud. Each story carries a note for grown-ups,
+   shown folded on the last screen. The shelf puts stories for the child's age first, standalone stories before
+   the series, and each series (Ramayana, Mahabharata, Gita) is one tile that opens its episodes in order. */
+let ST_SER=null;
+const stKidAge=()=>(S.profile&&+S.profile.age)||0;
+const stBandFits=(s,a)=>{if(!a)return true;const m=String(s.band||'').match(/(\d+)(?:\D+(\d+))?/);if(!m)return (s.age||0)===a;const lo=+m[1],hi=+(m[2]||m[1]);return a>=lo&&a<=hi};
+const stHeard=s=>!!(S.storiesRead||{})[s.id];
+function stCardEl(s,extra){const t=document.createElement('button');t.className='st-card'+(extra&&extra.next?' st-next':'');
+  t.innerHTML=`<div class="st-cover">${s.v2?scene2(s,0,true):sceneHTML(s.pages[0].s)}</div>${extra&&extra.next?'<span class="st-upnext">Up next</span>':''}${s.series?`<span class="st-ep">${s.series} · Episode ${s.ep}</span>`:''}<b>${s.title}</b><small>${s.series?'':s.group+' · '}${s.v2?'ages '+s.band:s.age+'+'} · ${stPagesOf(s)} pages${stHeard(s)?' · ✓ heard':''}</small>`;
+  t.onclick=()=>{unlockAudio();FX.tap();openStory(s.id)};return t}
+function stHead(b,txt){const h=document.createElement('h3');h.className='st-head';h.textContent=txt;b.appendChild(h)}
+openStories=function(){ST_SER=null;const b=$('corner-body');$('corner-title').textContent='Bedtime Stories';b.innerHTML='';const f=S.storyFilter||(S.storyFilter={g:'All',a:0});
+  const chips=document.createElement('div');chips.className='st-chips';
+  [['a',0,'All ages'],['a',3,'Age 3+'],['a',5,'Age 5+'],['a',6,'Age 6+']].concat(ST_GROUPS.map(g=>['g',g,g])).forEach(([k,v,lab])=>{if(k==='g'&&v==='All')return;const c=document.createElement('button');c.className='st-chip'+(f[k]===v?' on':'');c.textContent=lab;
+    c.onclick=()=>{FX.tap();f[k]=f[k]===v&&k==='g'?'All':v;save();openStories()};chips.appendChild(c)});b.appendChild(chips);
+  if(SERIES_ORDER[f.g]!=null){openSeries(f.g,true,chips);return}
+  const kid=f.a||stKidAge();
+  const solo=BEDTIME.filter(s=>!s.series&&(f.g==='All'||s.group===f.g)&&(!f.a||stBandFits(s,f.a)));
+  const fit=solo.filter(s=>stBandFits(s,kid)),rest=solo.filter(s=>!stBandFits(s,kid));
+  const byV2=(a,c)=>((c.v2?1:0)-(a.v2?1:0))||(stHeard(a)-stHeard(c));
+  fit.sort(byV2);rest.sort((a,c)=>Math.abs((a.age||5)-kid)-Math.abs((c.age||5)-kid)||byV2(a,c));
+  const grid=list=>{const g=document.createElement('div');g.className='st-grid';list.forEach(s=>g.appendChild(stCardEl(s)));b.appendChild(g)};
+  if(kid&&fit.length){stHead(b,f.a?`Stories for age ${kid}`:`For ${S.profile&&S.profile.name?S.profile.name:'your child'}, age ${kid}`);grid(fit);if(rest.length){stHead(b,'More stories');grid(rest)}}
+  else if(solo.length)grid(kid?rest:solo);
+  if(f.g==='All'){const ser=Object.keys(SERIES_ORDER).sort((a,c)=>SERIES_ORDER[a]-SERIES_ORDER[c]).map(n=>BEDTIME.filter(s=>s.series===n).sort((a,c)=>(a.ep||0)-(c.ep||0))).filter(e=>e.length&&(!f.a||e.some(s=>stBandFits(s,f.a))));
+    if(ser.length){stHead(b,'Story series, best heard in order');const g=document.createElement('div');g.className='st-grid';
+      ser.forEach(eps=>{const n=eps[0].series,heard=eps.filter(stHeard).length,t=document.createElement('button');t.className='st-card st-series';
+        t.innerHTML=`<div class="st-cover">${eps[0].v2?scene2(eps[0],0,true):sceneHTML(eps[0].pages[0].s)}<span class="st-stack">${eps.length}</span></div><b>${n}</b><small>${eps.length} episodes · start at episode 1${heard?` · ✓ ${heard} heard`:''}</small>`;
+        t.onclick=()=>{FX.tap();openSeries(n)};g.appendChild(t)});b.appendChild(g)}}
+  if(!b.querySelector('.st-card'))b.insertAdjacentHTML('beforeend','<p class="card-note">No stories match. Try another filter.</p>');
+  b.insertAdjacentHTML('beforeend','<p class="card-note">Tip: stories are best shared. Read together, then talk about the question at the end. For sleep, use the 🌙 night mode, or switch the screen off with "Lights off" and just listen.</p>')};
+function openSeries(name,fromChip,chips){ST_SER=name;const b=$('corner-body');$('corner-title').textContent=fromChip?'Bedtime Stories':name;if(!fromChip)b.innerHTML='';
+  const eps=BEDTIME.filter(s=>s.series===name).sort((a,c)=>(a.ep||0)-(c.ep||0));const next=eps.find(s=>!stHeard(s))||eps[0];
+  if(!fromChip){const back=document.createElement('button');back.className='pill-btn st-serback';back.textContent='← All stories';back.onclick=()=>{FX.tap();openStories()};b.appendChild(back)}
+  stHead(b,`${name}: ${eps.length} episodes, in order`);
+  b.insertAdjacentHTML('beforeend',`<p class="card-note st-serhint">Each episode follows the one before. ${next===eps[0]&&!stHeard(eps[0])?'Start at episode 1.':`Up next: episode ${next.ep}.`} The age on each card says who it suits best.</p>`);
+  const g=document.createElement('div');g.className='st-grid';eps.forEach(s=>g.appendChild(stCardEl(s,{next:s===next})));b.appendChild(g)}
+$('st-back').onclick=()=>{FX.tap();stStop();const ser=SR&&SR.s.series&&ST_SER;SR=null;go('corner');if(ser)openSeries(ser);else openStories()};
+const stRender9=stRender;
+/* the note sits behind a small "i" next to the moral, so the last screen stays the same height on small phones */
+stRender=function(){stRender9();const old=$('st-notepop');if(old)old.remove();if(!SR||!SR.s.v2||SR.p<SR.s.pages.length||!SR.s.note)return;const m=document.querySelector('#st-words .st-moral')||document.querySelector('#st-words .st-talk');
+  if(!m||m.querySelector('.st-noteb'))return;const btn=document.createElement('button');btn.className='st-noteb';btn.textContent='ⓘ';btn.setAttribute('aria-label','For grown-ups: where this story comes from');m.appendChild(btn);
+  btn.onclick=e=>{e.stopPropagation();FX.tap();if($('st-notepop')){$('st-notepop').remove();return}const d=document.createElement('div');d.className='st-notepop';d.id='st-notepop';
+    d.innerHTML=`<b>For grown-ups: where this story comes from</b><p></p><button class="pill-btn">Close</button>`;d.querySelector('p').textContent=SR.s.note;d.querySelector('button').onclick=()=>{FX.tap();d.remove()};$('s-story').appendChild(d)}};
+/* Tiny books: on a page with a question, Haathi asks it once the child has read the page (starter books, page 3 or 4). */
+const tbTried9=tbTried;
+tbTried=function(p){tbTried9(p);if(!TB||TB.p!==p)return;const pg=TB.b.pages[p];if(!pg||!pg.q)return;const w=$('tb-words');
+  if(w&&!w.querySelector('.tb-q'))w.insertAdjacentHTML('beforeend',`<p class="tb-q">🐘 ${pg.q}</p>`);
+  if(TB['q'+p])return;TB['q'+p]=1;const id=TB.b.id;
+  setTimeout(async()=>{if(!TB||TB.p!==p||RECNOW)return;const u=await tbBlob(`books/audio/${id}_${p}q.mp3`);if(!u||!TB||TB.p!==p)return;stopVoice();tbStopAudio();tbAudio.src=u;tbAudio.play().catch(()=>{})},700)};
 /* ======================= BOOT ======================= */
 if(S.profile&&S.placed!==3)placeByAge();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();stopVoice();sync(false);document.querySelectorAll('canvas').forEach(c=>c.dispatchEvent(new PointerEvent('pointercancel')))}else{if(actx&&actx.state!=='running')wakeAudio();wakeLockOn()}});
 window.addEventListener('pageshow',()=>{if(actx&&actx.state!=='running')wakeAudio()});
 document.addEventListener('pointerdown',()=>{if(actx&&actx.state!=='running')actx.resume()},{passive:true});
 window.__haathi={MERGE,REPL,mergeRound,micOn,cornerNode,cornerLocked,stPilotMerge,openStory,openStories,SR:()=>SR,BEDTIME,tierOf:id=>tierOf(kindOfId(id),id),newUI:v=>{if(v!=null)NEWUI=!!v;return NEWUI},composeAdv,go,ACT,roundDone:ok=>roundDone(ok),RUN:()=>RUN,curChapter,placeByAge:()=>placeByAge(),SK,LS,CS,DIG,PREP,DOTPICS,S:()=>S,compose,learn,startRun,sceneHTML,openStory,r5:{sgPick,sgOpen,sgPending,r5WeekText,r5Areas,r5Insight,gsCards,SG_T,SG_BANK},r6:{tbOpen,tbS,tbLevel,TB:()=>TB,tbOfferDue,tbPick,scene2,TBOOKS,ndIcon},r7:{BLEND_W,RID,AO,DH_FOOD,pureSnd,openShelf,dNode},r8:{MK,mkOpen,mkList,mkDone,mkAdd,mkPut,mkDel,mkKid},r9:R9T};
+window.__haathi&&(window.__haathi.r10={tbOpen,openSeries,ST_SER:()=>ST_SER,TB:()=>TB});
 go('start');
 })();

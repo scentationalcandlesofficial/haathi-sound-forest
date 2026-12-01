@@ -147,5 +147,16 @@ The Grown-ups page, still behind the same sum, now has three tabs.
 
 Not built yet from the review: Step F.
 
+## Release 10 (story review: approved rewrites, shelf by age, notes for grown-ups)
+
+From the three review docs approved on 1 Dec 2026 ("review and sample rewrites", "Ramayana and Mahabharata rewrites", "Gita, polishes and starter books").
+
+- **Rewritten:** Ramayana 1, 2, 7, 9 and 10; Mahabharata 1, 6, 9 and 10; all six Gita stories (story first, Krishna's words as one line near the end, with the Sanskrit verse). **Polished:** Ramayana 3 and 6, Mahabharata 2, 4 and 7, The Grumpy Cloud, Baby Hanuman and the Sun, Dhruva. Ramayana 8 gets a new first page (Hanuman and the ring moved there from the Shabari story).
+- **Notes for grown-ups:** the "Where this story comes from" and "Did you know?" pages are no longer read aloud. Each story has a note, folded on its last screen, saying what comes from the source and what was added. "Try it" pages stay.
+- **Shelf:** stories that fit the child's age come first ("For Tara, age 4"), then the rest, then the three series as one tile each. A series tile opens its episodes in order, with "Up next" on the first one not yet heard. Back from an episode returns to its series.
+- **Starter books (Tiny books level 0):** the six word-list books are now tiny stories of 5 pages (a want, a repeat, a surprise). After the child reads page 3 or 4, Haathi asks one question ("What will happen to the sugarcane?").
+- **Fix:** "Bharata and the Sandals" showed the text ":dash" on its first page.
+- **Files:** story text in `gen/stories/pilot_b5.py` (applied on top of batches 1 to 4), narration regenerated only for clips whose words changed (voice af_heart), starter books in `gen/books/books.py`, app code in the Release 10 block of `app.js` (copy in `gen/r10_block.js`). Cache `haathi-v45`.
+
 ### Backup of the old app
 The last version before the redesign is kept as the branch `classic-backup-2026-11-12` in this repository. To put it back on the main link: `git checkout origin/classic-backup-2026-11-12 -- .`, commit and push. As an emergency fallback on a single phone, opening the app with `?new=0` shows the old map again and `?new=1` returns to the new design.
