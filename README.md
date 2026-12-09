@@ -195,3 +195,12 @@ The new topics stay out of My world but can turn up in the daily adventure, like
 
 ### Backup of the old app
 The last version before the redesign is kept as the branch `classic-backup-2026-11-12` in this repository. To put it back on the main link: `git checkout origin/classic-backup-2026-11-12 -- .`, commit and push. As an emergency fallback on a single phone, opening the app with `?new=0` shows the old map again and `?new=1` returns to the new design.
+
+## Release 14 (fixes before the Play Store)
+
+- **One "Start over".** Settings had a "Start over for this child" button and About had a second reset with the same id, which took over the first one's tap and opened a "Delete progress" that also wiped the child's name, age and settings. The About copy is gone; "Start over" asks twice in place and keeps name, age and settings.
+- **Sticker book exits.** A big ✕ at the top, the phone's Back button and a tap outside the page all close it (before, the only way out was a Back button below the screen).
+- **"Books I can read" is back** on the Stories shelf for ages 4 to 7 (release 10 rebuilt the shelf and dropped the row).
+- **Fonts inside the app** (fonts/): letters keep their shape offline and no request goes to Google. "Haathi Read" is a subset of Andika by SIL, renamed as its licence asks; Baloo 2 keeps Latin and Devanagari. Licences in fonts/OFL-*.txt.
+- **"Getting Haathi ready…"** shows at once while the app downloads the first time, instead of a blank screen.
+- **Offline audio survives updates.** Story, book and riddle audio, pictures and Hindi voices now sit in their own cache that a new release does not delete. On a release, files that did not change are no longer downloaded again: the service worker asks the server whether each file changed and keeps the old copy when it did not.

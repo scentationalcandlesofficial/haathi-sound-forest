@@ -2673,13 +2673,14 @@ const composeAdv0=composeAdv;composeAdv=function(carry){composeAdv0(carry);try{t
 
 /* ---- the shelf: "Books I can read" sits above the stories ---- */
 const openStories0=openStories;
-openStories=function(){openStories0();if(!tbShown())return;const b=$('corner-body'),t=tbS(),L=tbLevel();
+function tbShelfRow(){if(!tbShown())return;const b=$('corner-body'),t=tbS(),L=tbLevel();
   const mine=TBOOKS().filter(x=>x.lvl===L),easy=TBOOKS().filter(x=>x.lvl<L);
   const sec=document.createElement('div');sec.className='tb-shelf';
   const card=x=>`<button class="tb-card" data-id="${x.id}"><div class="tb-cv">${scene2({cast:x.cast,pages:[{s:x.cover}]},0,true)}</div><b>${x.title}</b><small>${TB_LV[x.lvl]}${t.read[x.id]?' · ✓ read':''}</small></button>`;
   sec.innerHTML=`<h3 class="tb-h">📗 Books I can read <small>${TB_LV[L]}</small></h3><div class="tb-row">${mine.map(card).join('')}</div>${easy.length?`<details class="tb-easy"><summary>Easier books</summary><div class="tb-row">${easy.map(card).join('')}</div></details>`:''}<h3 class="tb-h">🌙 Stories to listen to</h3>`;
   b.insertBefore(sec,b.firstChild);sec.querySelectorAll('.tb-card').forEach(c=>c.onclick=()=>{unlockAudio();FX.tap();tbOpen(c.dataset.id,{})});
-  if(!t.shelfSeen){t.shelfSeen=1;save();setTimeout(()=>{if(current==='corner')sayRaw(['P_tb_shelf'],null)},900)}};
+  if(!t.shelfSeen){t.shelfSeen=1;save();setTimeout(()=>{if(current==='corner')sayRaw(['P_tb_shelf'],null)},900)}}
+openStories=function(){openStories0();tbShelfRow()};
 
 /* ---- "I read" on the stories, ages 6 and 7, when a grown-up has switched the microphone on ---- */
 const stRender6=stRender;
@@ -2990,7 +2991,7 @@ async function mkExport(r){const name=`haathi-${r.type}-${r.d}.jpg`;let blob=nul
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&MK.mode)stopVoice()});
 
 /* ======================= RELEASE 9: child lock, steady sound, speed by age, problem report ======================= */
-const R9_VER='r13 / haathi-v49';
+const R9_VER='r14 / haathi-v50';
 /* device-wide switches (not per child): child lock, keep the screen on, lock guide seen */
 const DEV_KEY='haathi-device';
 function devS(){let d=null;try{d=JSON.parse(localStorage.getItem(DEV_KEY)||'null')}catch(e){}return Object.assign({lock:true,keepOn:true,guide:false},d||{})}
@@ -3252,6 +3253,21 @@ openShelf=function(kind,speak){
 const openDiscover13=openDiscover;
 openDiscover=function(secId){openDiscover13(secId);if(!secId||!gkFrom||!NEWUI)return;const bk=$('corner-body').querySelector('.pill-btn.small');if(bk){bk.textContent='← General knowledge';bk.onclick=()=>{FX.tap();openShelf('gk')}}};
 const R13T={GK,gkTopics,gkFrom:()=>gkFrom};
+/* ======================= RELEASE 14: fixes before the Play Store ======================= */
+/* One "Start over" only. The About copy shared its id with the Settings button and took over its handler,
+   so a tap on "Start over for this child" opened a "Delete progress" far below that also wiped name, age and
+   settings. The Settings button (two taps; keeps name, age and settings) is now the only reset. */
+resetZone=function(){const z=$('reset-zone');if(z)z.innerHTML=''};
+/* Sticker book: a big close button at the top, the phone's Back button closes it, and so does a tap outside it */
+const openBook14=openBook;
+openBook=function(){openBook14();const ov=$('book'),box=ov&&ov.querySelector('.box'),bc=$('book-close');if(!box||!bc)return;
+  bc.setAttribute('data-close','');
+  if(!box.querySelector('.bk-x')){const x=document.createElement('button');x.className='bk-x';x.type='button';x.setAttribute('aria-label','Close the sticker book');x.textContent='\u2715';x.onclick=()=>{const c=$('book-close');if(c)c.click()};box.insertBefore(x,box.firstChild)}
+  ov.onclick=e=>{if(e.target===ov){const c=$('book-close');if(c)c.click()}}};
+/* "Books I can read" is back on the Stories shelf: Release 10 rebuilt the shelf and dropped the row Release 6 added */
+const openStories14=openStories;
+openStories=function(){openStories14();tbShelfRow()};
+
 /* ======================= BOOT ======================= */
 if(S.profile&&S.placed!==3)placeByAge();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();stopVoice();sync(false);document.querySelectorAll('canvas').forEach(c=>c.dispatchEvent(new PointerEvent('pointercancel')))}else{if(actx&&actx.state!=='running')wakeAudio();wakeLockOn()}});
@@ -3262,5 +3278,6 @@ window.__haathi&&(window.__haathi.r10={tbOpen,openSeries,ST_SER:()=>ST_SER,TB:()
 window.__haathi&&(window.__haathi.r11=R11T);
 window.__haathi&&(window.__haathi.r12=R12T);
 window.__haathi&&(window.__haathi.r13=R13T);
+{const bs=document.getElementById('boot-splash');if(bs)bs.remove()}
 go('start');
 })();

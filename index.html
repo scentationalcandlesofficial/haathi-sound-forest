@@ -38,8 +38,25 @@ html.r9lock,html.r9lock body{overscroll-behavior:none}
 html.r9lock body{-webkit-touch-callout:none}
 </style>
 <title>Haathi's Sound Forest</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+/* Fonts live in the app (fonts/), so letters keep their shape offline and no request goes to an outside server.
+   "Haathi Read" is a subset of Andika by SIL (renamed, as its licence asks); Baloo 2 keeps Latin and Devanagari. Licences: fonts/OFL-*.txt */
+@font-face{font-family:"Haathi Read";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/haathi-read-400.woff2) format("woff2")}
+@font-face{font-family:"Haathi Read";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/haathi-read-700.woff2) format("woff2")}
+@font-face{font-family:"Baloo 2";font-weight:400 800;font-style:normal;font-display:swap;src:url(fonts/baloo2.woff2) format("woff2")}
+#boot-splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#eaf6ef;color:#1f6b4a;font-family:"Baloo 2","Trebuchet MS",system-ui,sans-serif;text-align:center;padding:24px}
+#boot-splash .bs-h{font-size:96px;line-height:1;animation:bsBob 1.6s ease-in-out infinite}
+#boot-splash b{font-size:24px}
+#boot-splash small{font-size:15px;color:#4a7a62;max-width:280px}
+#boot-splash .bs-bar{width:200px;height:10px;border-radius:6px;background:#cfe8c9;overflow:hidden}
+#boot-splash .bs-bar i{display:block;width:40%;height:100%;border-radius:6px;background:#2f8a5f;animation:bsRun 1.2s ease-in-out infinite}
+@keyframes bsBob{50%{transform:translateY(-10px)}}
+@keyframes bsRun{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){#boot-splash .bs-h,#boot-splash .bs-bar i{animation:none}}
+/* sticker book close button (release 14) */
+.bk-x{position:sticky;top:0;z-index:2;display:block;margin:0 0 -44px auto;width:52px;height:52px;border-radius:50%;border:0;background:#1f6b4a;color:#fff;font-size:24px;font-weight:700;line-height:52px;box-shadow:0 3px 0 rgba(0,0,0,.18);cursor:pointer}
+.bk-x+h3{padding:0 58px}
+</style>
 <style>
 /* Layout: phone-first game. A scrolling journey map, one full-screen play stage, chunky thumbs-sized targets. */
 :root{
@@ -49,7 +66,7 @@ html.r9lock body{-webkit-touch-callout:none}
   --haathi:#8fa3b8; --haathi-d:#6d8399; --haathi-ear:#f0b7c0;
   --c-letter:#147a8a; --c-number:#e07a12; --c-write:#8a5cc2;
   --f-display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
-  --f-letter:"Andika","Comic Sans MS","Segoe UI",system-ui,sans-serif;
+  --f-letter:"Haathi Read","Comic Sans MS","Segoe UI",system-ui,sans-serif;
   color-scheme:light;
 }
 html,body{height:100%}
@@ -853,6 +870,7 @@ input,select{font:inherit;font-size:19px;padding:9px 12px;border-radius:14px;bor
 
 </head>
 <body>
+<div id="boot-splash" role="status" aria-live="polite"><div class="bs-h" aria-hidden="true">🐘</div><b>Getting Haathi ready…</b><div class="bs-bar"><i></i></div><small>The first time can take a minute on slow internet. After that Haathi works offline.</small></div>
 <div id="app" style="height:100%">
 <section class="screen start" id="s-start" hidden>
   <button class="haathi" id="start-haathi" aria-label="Start"></button>
