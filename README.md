@@ -218,5 +218,6 @@ The last version before the redesign is kept as the branch `classic-backup-2026-
 
 - One path from single sounds to five-letter words: 18 stations on 5 trains. One coach per letter; sh, ch, th, ng, ck, ll and ss share a double coach that says one sound. Rounds: join and pick, build, change one coach. It replaces the separate Sound blender, Build a word and Rhyme time tiles, and appears in about every second adventure.
 - Words, pictures and clips: `tools/train/words.json` and `tools/train/make.py` build `train/train.js`.
-- Settings, "Letter sounds in the Word Train": Haathi's first voice, my own recordings, or the ElevenLabs voice (shown once that set is added with `tools/train/add_sounds.py`). Sound Studio now lists 29 sounds.
+- Settings, "Letter sounds in the Word Train": Haathi's first voice, my own recordings, or the ElevenLabs voice (the default; split from one take by `tools/train/add_sounds.py`). Sound Studio now lists 29 sounds.
 - The sounds for j, v, w, x, y, z, q, sh, ch, th and ng are computer stand-ins. Replace them before a store release.
+- The ElevenLabs letter sounds (`E_*`) come from the free plan, which does not allow commercial use: remake them on a paid plan, or use a family recording, before any store release.
