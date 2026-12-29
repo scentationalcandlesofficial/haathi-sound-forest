@@ -1,0 +1,20 @@
+{"levels":[
+ {"n":1,"name":"One letter","stations":[["s","a","t","i","p","n"],["c","e","h","r","m","d"],["g","o","u","l","f","b"],["j","v","w","y","z","k","q","x"]]},
+ {"n":2,"name":"Two letters","stations":[["at","it","in","on","an"],["up","us","am","if","ox","in"]]},
+ {"n":3,"name":"Three letters","stations":[
+  ["cat 🐈","hat 👒","bat 🦇","rat 🐀","bag 👜","cap 🧢","map 🗺️","van 🚐","man 👨","pan 🍳"],
+  ["pig 🐖","pin 📌","bin 🗑️","win 🏆","dig ⛏️","six 6️⃣","kid 🧒"],
+  ["dog 🐕","log 🪵","fox 🦊","box 📦","pot 🍲","hot 🥵","top 🔝"],
+  ["sun ☀️","run 🏃","bus 🚌","bug 🐛","mug ☕","hug 🤗","nut 🥜","hut 🛖"],
+  ["bed 🛏️","red 🔴","ten 🔟","hen 🐔","pen 🖊️","net 🥅","jet ✈️","leg 🦵","web 🕸️"]]},
+ {"n":4,"name":"Four letters","stations":[
+  ["hand ✋","sand 🏖️","tent ⛺","nest 🪺","vest 🦺","milk 🥛","gift 🎁","lamp 💡"],
+  ["frog 🐸","drum 🥁","crab 🦀","flag 🚩","stop 🛑","swim 🏊","sled 🛷","plug 🔌","clap 👏"],
+  ["ship 🚢","shop 🏪","chop 🪓","fish 🐟","dish 🍽️","chat 💬"],
+  ["duck 🦆","lock 🔒","sock 🧦","rock 🪨","bell 🔔","doll 🪆","ring 💍","king 🤴"]]},
+ {"n":5,"name":"Five letters","stations":[
+  ["drink 🥤","gifts 🎁🎁","tents ⛺⛺","nests 🪺🪺","jumps 🦘"],
+  ["chick 🐥","stick 🥢","brick 🧱","clock 🕒","black ⬛","truck 🚚","socks 🧦🧦","ducks 🦆🦆"],
+  ["brush 🪥","shell 🐚","dress 👗","chess ♟️","lunch 🍱","ships 🚢🚢","chips 🍟","sloth 🦥","smell 👃"]]}],
+ "first":{"s":["sun ☀️","sock 🧦"],"a":["ant 🐜","apple 🍎"],"t":["tiger 🐅","tent ⛺"],"i":["insect 🐞","iguana 🦎"],"p":["pig 🐖","parrot 🦜"],"n":["nest 🪺","nose 👃"],"c":["cat 🐈","car 🚗"],"k":["kite 🪁","key 🔑"],"e":["egg 🥚","elephant 🐘"],"h":["hat 👒","house 🏠"],"r":["rabbit 🐇","rose 🌹"],"m":["mango 🥭","moon 🌙"],"d":["dog 🐕","drum 🥁"],"g":["goat 🐐","gift 🎁"],"o":["octopus 🐙","ox 🐂"],"u":["umbrella ☂️","up ⬆️"],"l":["lion 🦁","leaf 🍃"],"f":["fish 🐟","fox 🦊"],"b":["ball ⚽","bus 🚌"],"j":["juice 🧃","jet ✈️"],"v":["van 🚐","vest 🦺"],"w":["web 🕸️","watch ⌚"],"y":["yoyo 🪀"],"z":["zebra 🦓"],"q":["queen 👸"]},
+ "links":["grab","slug","slap","step","flap","slid","swam","block","trick","track","crush","spell","press","thick","bunch","vests","bumps"]}

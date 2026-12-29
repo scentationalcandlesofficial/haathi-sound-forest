@@ -309,7 +309,7 @@ function decodeAB(ab,ms){return new Promise(res=>{let done=false;const f=v=>{if(
 /* how fast Haathi talks: Settings "Haathi's speed"; by default ages 3 and 4 hear it a bit slower */
 function vSpeed(){const v=S.settings&&S.settings.vspeed;if(v==='normal')return 1;if(v==='slow')return .86;if(v==='slower')return .78;return ((S.profile&&S.profile.age)||5)<=4?.86:1}
 const PACE=()=>vSpeed()<1?1.3:1;
-const STRETCHY=k=>!/^(S_|R_|RS_)/.test(k);
+const STRETCHY=k=>!/^(S_|E_|R_|RS_)/.test(k);
 function bufPut(ck,d){if(BUF.has(ck))return;BUF.set(ck,d);bufBytes+=d.length*d.numberOfChannels*4;
   for(const [k,b] of BUF){if(bufBytes<=BUF_MAX)break;BUF.delete(k);bufBytes-=b.length*b.numberOfChannels*4}}
 function decodeOne(k,extra){if(!VOICE[k]||!actx)return Promise.resolve(null);const sp=STRETCHY(k)?Math.round(vSpeed()*(extra||1)*100)/100:1;const ck=k+'@'+sp;
@@ -2991,7 +2991,7 @@ async function mkExport(r){const name=`haathi-${r.type}-${r.d}.jpg`;let blob=nul
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&MK.mode)stopVoice()});
 
 /* ======================= RELEASE 9: child lock, steady sound, speed by age, problem report ======================= */
-const R9_VER='r14 / haathi-v50';
+const R9_VER='r17 / haathi-v53';
 /* device-wide switches (not per child): child lock, keep the screen on, lock guide seen */
 const DEV_KEY='haathi-device';
 function devS(){let d=null;try{d=JSON.parse(localStorage.getItem(DEV_KEY)||'null')}catch(e){}return Object.assign({lock:true,keepOn:true,guide:false},d||{})}
@@ -3268,12 +3268,271 @@ openBook=function(){openBook14();const ov=$('book'),box=ov&&ov.querySelector('.b
 const openStories14=openStories;
 openStories=function(){openStories14();tbShelfRow()};
 
+/* ======================= RELEASE 15: clay look, set 1 =======================
+   Clay pictures (made in ChatGPT, cut out here) for Haathi on the start, home, path, bedtime, sticker book and
+   reward screens, clay backgrounds for start, home (morning, evening, night) and the path, and clay pictures on
+   the library doors and home buttons. Haathi's outfits from the sticker book still show: they are placed on each
+   clay pose from where its eyes and head are. Games keep the flat Haathi until the games are redone. */
+const CLAY='img/clay/';
+/* per pose: picture width, height, head centre x, y and head radius, in picture pixels */
+const CLAY_POSE={hello:[474,483,244,178,144],wave:[464,531,231,160,133],think:[472,496,253,168,128],cheer:[459,522,240,160,139],
+  sleepy:[480,527,252,182,135],read:[474,530,237,196,138],listen:[479,517,254,181,129],point:[465,569,244,171,133]};
+/* per pose: left eye x, y, right eye x, y and eye radius, so sunglasses sit on his eyes */
+const CLAY_EYES={hello:[184,166,303,166,23],wave:[176,153,286,145,22],think:[201,167,305,147,21],cheer:[183,149,298,147,23],
+  sleepy:[185,183,320,170,26],read:[180,185,294,183,25],listen:[203,186,305,153,23],point:[189,168,299,151,24]};
+/* clay-style sunglasses drawn to fit his eyes (the emoji looked too small and sat between his eyes) */
+function clayShades(pose){const [lx,ly,rx,ry]=CLAY_EYES[pose];const mx=(lx+rx)/2,my=(ly+ry)/2,d=Math.hypot(rx-lx,ry-ly);
+  const ang=Math.atan2(ry-ly,rx-lx)*180/Math.PI,lw=.66*d,lh=.5*d,k=n=>n.toFixed(1),L=mx-d/2,R=mx+d/2,arm=d*.3,ink='#0c0f16';
+  const lens=cx=>`<rect x="${k(cx-lw/2)}" y="${k(my-lh/2)}" width="${k(lw)}" height="${k(lh)}" rx="${k(lh*.42)}" fill="#1c2230" stroke="${ink}" stroke-width="${k(d*.045)}"/>`+
+    `<path d="M${k(cx-lw*.32)} ${k(my-lh*.16)} q${k(lw*.18)} ${k(-lh*.22)} ${k(lw*.4)} ${k(-lh*.2)}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="${k(d*.05)}" stroke-linecap="round"/>`;
+  return `<g transform="rotate(${k(ang)} ${k(mx)} ${k(my)})">`+
+    `<rect x="${k(L-lw/2)}" y="${k(my-lh/2+d*.035)}" width="${k(d+lw)}" height="${k(lh)}" rx="${k(lh*.42)}" fill="#000" opacity=".18"/>`+
+    `<path d="M${k(L-lw/2)} ${k(my-lh*.15)} l${k(-arm)} ${k(-lh*.25)} M${k(R+lw/2)} ${k(my-lh*.15)} l${k(arm)} ${k(-lh*.25)}" stroke="${ink}" stroke-width="${k(d*.06)}" stroke-linecap="round" fill="none"/>`+
+    `<path d="M${k(L+lw/2-d*.02)} ${k(my-lh*.12)} q${k((R-L-lw)/2+d*.02)} ${k(-lh*.32)} ${k(R-L-lw+d*.04)} 0" stroke="${ink}" stroke-width="${k(d*.07)}" stroke-linecap="round" fill="none"/>`+
+    lens(L)+lens(R)+`</g>`}
+function clayDress(pose){const w=S&&S.wear;if(!w)return '';const [,,hx,hy,r]=CLAY_POSE[pose];
+  const P={head:[hx,hy-.857*r,.83*r],ear:[hx+1.11*r,hy-.43*r,.57*r],eyes:[hx,hy-.09*r,1.45*r],neck:[hx,hy+1.03*r,.43*r]};
+  const t=(x,y,f,e)=>`<text x="${x.toFixed(0)}" y="${y.toFixed(0)}" font-size="${f.toFixed(0)}" text-anchor="middle" dominant-baseline="central">${e}</text>`;
+  return Object.entries(w).map(([slot,id])=>{const it=DRESS.find(x=>x.id===id);if(!it||!P[slot])return '';const [x,y,f]=P[slot];
+    if(id==='shades'&&CLAY_EYES[pose])return clayShades(pose);
+    return slot==='neck'?[-2,-1,0,1,2].map(k=>t(x+k*.31*r,y-Math.abs(k)*.08*r,f,it.e)).join(''):t(x,y,f,it.e)}).join('')}
+function haathiClay(pose,flip){const [W,H]=CLAY_POSE[pose];
+  return `<span class="hc${flip?' flip':''}"><img src="${CLAY}haathi-${pose}.webp" alt="Haathi the elephant" draggable="false"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${clayDress(pose)}</svg></span>`}
+const clayTod=()=>{const h=new Date().getHours();return h>=19||h<5?'night':h>=16?'evening':'morning'};
+const renderStart15=renderStart;
+renderStart=function(){renderStart15();$('start-haathi').innerHTML=haathiClay('hello')};
+const renderHome15=renderHome;
+renderHome=function(){renderHome15();$('nd-haathi').innerHTML=haathiClay('wave');$('s-home').dataset.tod=clayTod()};
+const renderPath15=renderPath;
+renderPath=function(){renderPath15();document.querySelectorAll('#nd-path .nd-mini').forEach(m=>m.innerHTML=haathiClay('point',true))};
+const bedtime15=bedtime;
+bedtime=function(){bedtime15();$('bye-haathi').innerHTML=haathiClay('sleepy')};
+const finishND15=finishND;
+finishND=function(run,stars,chDone){const r=finishND15(run,stars,chDone);const h=document.querySelector('#reward-box .haathi');if(h)h.innerHTML=haathiClay('cheer');return r};
+const openBook15=openBook;
+openBook=function(){openBook15();const h=$('wd-h');if(h)h.innerHTML=haathiClay('hello')};
+document.querySelectorAll('[data-door]').forEach(b=>{b.innerHTML=`<img src="${CLAY}door-${b.dataset.door}.webp" alt="" draggable="false">`});
+['nd-path-home','nd-lib-home'].forEach(id=>{const b=$(id);if(b)b.innerHTML=`<img src="${CLAY}btn-home.webp" alt="" draggable="false">`});
+
+/* ======================= RELEASE 16: the Story section, redesigned =======================
+   Shelf: one big story of the day, then short picture rows; the old list with filters sits behind a grown-ups link.
+   Reader: the picture fills the screen, one sentence at a time, one big play button; everything else is in the ⋯ sheet.
+   Pictures: animated-film look (stories/pic), each a still background plus a character that breathes, blinks and hops.
+   A story without new pictures keeps its old drawings in the new layout. ph:1 marks a stand-in picture. */
+const V3P=n=>({src:`stories/v3/img/crow2v3_${n}.webp`,ph:1});
+const KAKU={src:'stories/pic/crow2_cover.webp',tall:1,fig:{src:'stories/pic/crow2_cover_fig.webp',x:19,y:105,w:325,h:407,lids:[[252,182,25,21,12],[311,214,21,23,12]]}};
+const ST_PIC={crow2:{cover:KAKU,p:{0:V3P(0),1:V3P(1),2:V3P(2),3:V3P(3),4:V3P(4),6:V3P(6),7:KAKU,8:V3P(8),9:V3P(8),10:V3P(9),11:V3P(10)},game:{page:8,n:3,next:9,at:[56,52]}}};
+{const sc=document.createElement('script');sc.src='stories/timing.js';document.head.appendChild(sc)}
+function picSVG(e,box){const f=e.fig;
+  const lids=f&&f.lids?`<g class="px-lids">${f.lids.map(l=>`<ellipse cx="${l[0]}" cy="${l[1]}" rx="${l[2]}" ry="${l[3]}" transform="rotate(${l[4]} ${l[0]} ${l[1]})"/>`).join('')}</g>`:'';
+  return `<svg class="px-svg" viewBox="${box||'0 0 576 1024'}" preserveAspectRatio="xMidYMin slice"><image class="px-bg" href="${e.src}" width="576" height="1024"/>`+
+    (f?`<g class="px-fig" data-hop="1" style="transform-origin:${f.x+f.w/2}px ${f.y+f.h}px"><image href="${f.src}" x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}"/>${lids}</g>`:'')+`</svg>`}
+const px=(e,thumb)=>e.tall?`<div class="px px-tall">${picSVG(e,thumb&&'0 70 576 500')}${thumb?'':'<i class="mote"></i><i class="mote"></i><i class="mote"></i><i class="mote"></i><i class="mote"></i>'}</div>`:`<div class="px px-old"><img src="${e.src}" alt="" draggable="false"></div>`;
+const scene2_16=scene2;
+scene2=function(s,i,thumb){const P=s&&ST_PIC[s.id];if(P){let k=i;while(k>0&&s.pages[k]&&s.pages[k].ask)k--;
+    const e=(thumb||(SR&&(SR.p<0||SR.p>=s.pages.length)))?P.cover:P.p[k];if(e)return px(e,thumb)}return scene2_16(s,i,thumb)};
+
+/* ---- reader: move the extra buttons into one sheet ---- */
+{const el=$('s-story'),bar=el.querySelector('.topbar'),sh=document.createElement('div');sh.className='overlay';sh.id='st-sheet';sh.hidden=true;
+  sh.innerHTML='<div class="sheet"><h3>For grown-ups</h3><div class="sh-row" data-r="lang"><span>Language</span></div><div class="sh-row" data-r="night"><span>Night colours</span></div><div class="sh-row" data-r="off"><span>Lights off, just listen</span></div><div class="sh-row" data-r="ir"><span>My child reads this page</span></div><div class="sh-row" data-r="mode"></div><button class="pill-btn primary" id="st-sheet-x" type="button">Close</button></div>';
+  document.body.appendChild(sh);const row=r=>sh.querySelector(`[data-r="${r}"]`);
+  row('night').appendChild($('st-night'));row('off').appendChild($('st-off'));row('ir').appendChild($('st-ir'));row('mode').appendChild($('st-mode'));
+  bar.appendChild($('st-dots'));const m=document.createElement('button');m.className='round';m.id='st-menu';m.type='button';m.setAttribute('aria-label','Story settings for grown-ups');m.textContent='⋯';bar.appendChild(m);
+  const close=()=>{sh.hidden=true};m.onclick=()=>{FX.tap();stStop();sh.hidden=false};$('st-sheet-x').onclick=()=>{FX.tap();close()};sh.onclick=e=>{if(e.target===sh)close()};
+  ['st-off','st-ir'].forEach(id=>$(id).addEventListener('click',close));
+  const back=r9Back;r9Back=function(){if(!sh.hidden){close();return}back()};
+  const lb=stLangBtn;stLangBtn=function(){lb();const b=$('st-lang'),r=row('lang');if(b&&b.parentNode!==r)r.appendChild(b)}}
+
+/* ---- one sentence at a time, in step with the voice ---- */
+function stBeats(){const T=window.HAATHI_STORY_TIMING,t=SR&&SR.s.pages[SR.p];if(!T||!t||t.ask||SR.mode!=='read')return null;return (T[SR.lang==='hi'?'hi':'en']||{})[SR.id+'_'+SR.p]||null}
+function stGroup(B){/* join short sentences so that a line is not over in a blink */const G=[];let from=0,t0=0;B.forEach((b,i)=>{const n=b[0]-from,next=B[i+1]?B[i+1][0]-b[0]:99;if(i<B.length-1&&(n+next<=9||b[1]-t0<1.3))return;G.push([from,b[0],t0,b[1]]);from=b[0];t0=b[1]});return G}
+function stChunk(){const p=$('st-text');if(!p||!SR)return;const B=stBeats();SR.G=null;p.classList.remove('beats');if(!B)return;
+  let w=0,seen=false;p.childNodes.forEach(n=>{if(n.nodeType===3){if(seen)w++;seen=false}else{n._w=w;seen=true}});if(seen)w++;SR.G=stGroup(B.concat([[w,1e9]]));if(SR.G.length<2){SR.G=null;return}p.classList.add('beats');stShowBeat(0)}
+function stShowBeat(g){const p=$('st-text');if(!p||!SR.G)return;SR.g=g;const G=SR.G[g];p.querySelectorAll('span').forEach(s=>s.classList.toggle('hid',s._w<G[0]||s._w>=G[1]));p.classList.remove('in');void p.offsetWidth;p.classList.add('in')}
+const stTime16=stAudio.ontimeupdate;
+stAudio.ontimeupdate=()=>{if(!SR||!SR.G||SR.inSh)return stTime16();const p=$('st-text');if(!p)return;const t=stAudio.currentTime,D=stAudio.duration||0;let g=SR.G.findIndex(x=>t<x[3]);if(g<0)g=SR.G.length-1;if(g!==SR.g)stShowBeat(g);
+  const G=SR.G[g],end=g===SR.G.length-1?Math.max(G[2]+.5,D-.45):G[3]-.25,ws=[...p.querySelectorAll('span')].filter(s=>!s.classList.contains('hid'));
+  const f=Math.max(0,Math.min(1,(t-G[2]-(g?.05:.3))/Math.max(.2,end-G[2]))),tot=ws.reduce((a,x)=>a+x.textContent.length+1,0);let acc=0;ws.forEach(x=>{acc+=x.textContent.length+1;x.classList.toggle('lit',acc<=f*tot+2)})};
+/* a longer look at the picture before the page turns */
+const stEnd16=stAudio.onended;
+stAudio.onended=()=>{const sh=SR&&SR.inSh,r=SR;stEnd16();if(!r||sh||r.mode!=='read'||!r.s.v2)return;const pg=r.s.pages[r.p];if(pg&&pg.ask)return;if(r.p>=r.s.pages.length)return;clearTimeout(r.tm);
+  const pp=r.p,wait=r.game&&!r.game.done?9000:2400;r.tm=setTimeout(()=>{if(SR===r&&r.p===pp){r.p++;stRender()}},wait)};
+
+/* ---- help the story along: drop the pebbles yourself ---- */
+function stGame(){SR.game=null;const P=ST_PIC[SR.id],g=P&&P.game;if(!g||SR.p!==g.page)return;const box=$('st-pic').querySelector('.px');if(!box)return;const r=SR,G=r.game={left:g.n,done:false};
+  for(let i=0;i<g.n;i++){const b=document.createElement('button');b.type='button';b.className='peb';b.style.setProperty('--i',i);b.setAttribute('aria-label','Drop a pebble into the pot');b.innerHTML='<svg viewBox="0 0 80 60"><ellipse cx="40" cy="33" rx="35" ry="23" fill="#7f8589"/><ellipse cx="38" cy="29" rx="32" ry="19" fill="#a3a9ac"/><ellipse cx="29" cy="22" rx="13" ry="6" fill="#d3d8da"/></svg>';
+    b.onpointerdown=e=>e.stopPropagation();b.onpointerup=e=>e.stopPropagation();
+    b.onclick=e=>{e.stopPropagation();if(b.classList.contains('go'))return;unlockAudio();const a=box.getBoundingClientRect(),c=b.getBoundingClientRect();b.style.setProperty('--dx',a.left+a.width*g.at[0]/100-c.left-c.width/2+'px');b.style.setProperty('--dy',a.top+a.height*g.at[1]/100-c.top-c.height/2+'px');b.classList.add('go');
+      setTimeout(()=>{tone(1250,T(),.16,'sine',.2,620);noise(T(),.09,.12,2600);G.left--;if(!G.left){G.done=true;setTimeout(()=>{if(SR!==r||r.p!==g.page)return;FX.chime();if(stAudio.ended||stAudio.paused&&r.mode==='read'){clearTimeout(r.tm);r.tm=setTimeout(()=>{if(SR===r&&r.p===g.page){r.p++;stRender()}},1500)}},350)}},520)};
+    $('st-pic').appendChild(b)}}
+$('st-pic').addEventListener('click',e=>{const f=e.target.closest&&e.target.closest('[data-hop]');if(!f)return;unlockAudio();f.classList.remove('hop');void f.getBoundingClientRect();f.classList.add('hop');FX.boing()});
+
+const stRender16=stRender;
+stRender=function(){stRender16();const el=$('s-story');if(!SR){return}const s=SR.s,n=s.pages.length,p=SR.p,pg=s.pages[p];
+  el.dataset.kind=p<0?'cover':p>=n?'end':pg&&pg.ask?'ask':'page';el.classList.toggle('tallpic',!!el.querySelector('.px-tall'));
+  $('st-mode').textContent=SR.mode==='read'?'📖 Switch to: I read it aloud':'🔊 Switch to: Haathi reads it';
+  if(p>=n){const set=(id,ic,t)=>{const b=$(id);if(b)b.innerHTML=`<i>${ic}</i><span>${t}</span>`};set('st-nextep','▶','Next one');set('st-again','🔁','Again');set('st-more','📚','More');set('st-sleep','🌙','Goodnight')}
+  stChunk();stGame()};
+
+/* night colours follow the clock until a grown-up chooses; the play button draws its own icon */
+const openStory16=openStory;
+openStory=function(id){openStory16(id);if(SR&&SR.id===id&&S.settings.storyNight==null){const h=new Date().getHours(),n=h>=19||h<6;if(SR.night!==n){SR.night=n;stRender()}}};
+{const b=$('st-play'),f=()=>b.classList.toggle('on',b.textContent.includes('⏸'));new MutationObserver(f).observe(b,{childList:true,characterData:true,subtree:true});f()}
+
+/* ---- shelf ---- */
+let ST_ALL=false;
+const ST_ROWS=[['🐾','Animals',['Aesop','Panchatantra']],['🪔','Gods and heroes',['Puranas and folk','Ramayana','Mahabharata']],['💛','Feelings and friends',['Feelings','Folk tale','Gita']],['😄','Clever and funny',['Clever and funny']],['🌙','Sleepy time',['Sleepy']]];
+const stNear=(s,k)=>{if(!k)return true;const m=String(s.band||s.age||'').match(/\d+/);return !m||+m[0]<=k+1};
+function stToday(list){const un=list.filter(s=>!stHeard(s)),pool=un.length?un:list,pic=pool.filter(s=>ST_PIC[s.id]),use=pic.length?pic:pool,d=new Date();return use[Math.floor((d-new Date(d.getFullYear(),0,0))/864e5)%use.length]}
+const openStoriesAll=openStories;
+openStories=function(){if(ST_ALL){openStoriesAll();const b=$('corner-body'),k=document.createElement('button');k.className='pill-btn';k.textContent='← Back to the picture shelf';k.onclick=()=>{FX.tap();ST_ALL=false;openStories()};b.prepend(k);return}
+  ST_SER=null;stHoldPrune();const b=$('corner-body');$('corner-title').textContent='Bedtime Stories';b.innerHTML='';const kid=stKidAge(),hi=langOf('stories')==='hi',T=s=>hi&&stHasHi(s.id)?stHindi(s):s;
+  const all=BEDTIME.filter(s=>s.v2),fit=all.filter(s=>!s.series&&stBandFits(s,kid));const hero=stToday(fit.length?fit:all.filter(s=>!s.series));if(!hero){openStoriesAll();return}
+  const w=document.createElement('div');w.className='sh';b.appendChild(w);const open=id=>{unlockAudio();FX.tap();openStory(id)};
+  const h=document.createElement('button');h.className='sh-hero';h.type='button';h.innerHTML=`<div class="sh-pic">${scene2(hero,0,true)}</div><span class="sh-tag">Today's story</span><span class="sh-name">${T(hero).title}</span><span class="sh-go" aria-hidden="true"></span>`;h.onclick=()=>open(hero.id);w.appendChild(h);
+  const rows=ST_ROWS.slice(),hr=new Date().getHours();if(hr>=19||hr<5)rows.unshift(rows.pop());
+  rows.forEach(([ic,name,groups])=>{const solo=all.filter(s=>!s.series&&groups.includes(s.group)&&s!==hero&&stNear(s,kid)).sort((x,y)=>(stBandFits(y,kid)-stBandFits(x,kid))||(stHeard(x)-stHeard(y)));
+    const ser=groups.filter(g=>SERIES_ORDER[g]!=null).map(g=>all.filter(s=>s.series===g).sort((x,y)=>x.ep-y.ep)).filter(e=>e.length&&e.some(s=>stNear(s,kid)));if(!solo.length&&!ser.length)return;
+    const r=document.createElement('section');r.className='sh-row2';r.innerHTML=`<h3><i>${ic}</i>${name}</h3><div class="sh-line"></div>`;const L=r.lastChild;
+    const card=(s,title,fn,badge)=>{const c=document.createElement('button');c.type='button';c.className='sh-card';c.innerHTML=`<div class="sh-pic">${scene2(s,0,true)}${badge||''}</div><b>${title}</b>`;c.onclick=fn;L.appendChild(c)};
+    solo.forEach(s=>card(s,T(s).title,()=>open(s.id),stHeard(s)?'<i class="sh-ok" title="Heard">✓</i>':''));
+    ser.forEach(e=>card(e[0],e[0].series,()=>{FX.tap();openSeries(e[0].series)},`<i class="sh-n">${e.length}</i>`));w.appendChild(r)});
+  const a=document.createElement('button');a.className='sh-all';a.type='button';a.textContent='Grown-ups: see all stories by age and book';a.onclick=()=>{FX.tap();ST_ALL=true;openStories()};w.appendChild(a);tbShelfRow();const tb=b.querySelector('.tb-shelf');if(tb){const last=tb.querySelector('.tb-h:last-child');if(last)last.remove();w.insertBefore(tb,a)}};
+{const g16=go;go=function(n){if(n!=='corner'&&n!=='story')ST_ALL=false;$('st-sheet').hidden=true;return g16(n)}}
+
+/* ======================= RELEASE 17: Haathi's Word Train =======================
+   One path from single sounds to five-letter words. The train is as long as the word: one coach per letter, and a
+   double coach when two letters make one sound (sh, ch, th, ng, ck, ll, ss). Each station has six rounds: put the
+   sounds together, read, build, and change one coach. It takes over from Sound blender, Build a word and Rhyme time.
+   Words and clips: train/train.js, built by tools/train/make.py. */
+const TRAIN=()=>window.HAATHI_TRAIN;
+const TR_SPLIT=/^(sh|ch|th|ng|ck|ll|ss)/,TR_SAY={ck:'c',ll:'l',ss:'s'},TR_VOW='aeiou';
+const trUnits=w=>{const u=[];while(w){const m=w.match(TR_SPLIT),x=m?m[0]:w[0];u.push(x);w=w.slice(x.length)}return u};
+/* whose letter sounds: 'rec' the grown-up's recordings, 'el' the ElevenLabs set (E_ clips, once bundled), 'app' the first voice */
+const trHasEl=()=>!!VOICE.E_a,trMode=()=>{const m=S.settings.trainSnd;if(m==='app'||m==='rec'||(m==='el'&&trHasEl()))return m;return Object.keys(REC).length?'rec':trHasEl()?'el':'app'};
+const trSnd=u=>{const s=TR_SAY[u]||u,m=trMode();if(m==='rec'&&hasRec(s))return 'R_'+s;const e='E_'+(s==='k'?'c':s);if(m!=='app'&&VOICE[e])return e;return VOICE['S_'+s]?'S_'+s:'S_'+(s==='k'?'c':s)};
+const trW=s=>{const [w,...p]=s.split(' ');return {w,p:p.join(' ')}};
+function trState(){return S.train||(S.train={done:{},miss:{}})}
+const trStart=()=>{const a=ageR();return a<=4?1:Math.min(5,a-3)};
+const trLvDone=l=>TRAIN().levels[l-1].stations.filter((_,i)=>trState().done[l+'.'+i]).length;
+const trOpen=l=>S.settings.unlock||l<=trStart()||(trOpen(l-1)&&trLvDone(l-1)>=Math.ceil(TRAIN().levels[l-2].stations.length*.6));
+function trNow(){const L=TRAIN().levels;for(let l=trStart();l<=5;l++){if(!trOpen(l))break;const i=L[l-1].stations.findIndex((_,k)=>!(trState().done[l+'.'+k]>=2));if(i>=0)return [l,i]}
+  for(let l=1;l<=5;l++){const i=trOpen(l)?L[l-1].stations.findIndex((_,k)=>!(trState().done[l+'.'+k]>=2)):-1;if(i>=0)return [l,i]}
+  const l=1+Math.floor(Math.random()*5);return [l,Math.floor(Math.random()*L[l-1].stations.length)]}
+const trClunk=()=>{tone(150,T(),.12,'triangle',.3,90);noise(T(),.05,.18,900)};
+const trChug=()=>{for(let i=0;i<5;i++)noise(T()+i*.17,.09,.16,1400)};
+const TR_ENG=`<div class="tr-eng"><img src="${CLAY}haathi-wave.webp" alt="" draggable="false"><svg viewBox="0 0 120 84" aria-hidden="true"><path d="M10 34h22v-20h16v20h20V20h42a8 8 0 0 1 8 8v38H10z" fill="#d94a3d"/><path d="M10 34h22v-20h16v20h20v8H10z" fill="#ef7466"/><rect x="27" y="7" width="26" height="10" rx="5" fill="#f5a623"/><rect x="10" y="60" width="108" height="10" rx="5" fill="#8e2a21"/><circle cx="12" cy="46" r="7" fill="#ffe08a"/><circle cx="32" cy="70" r="13" fill="#3d2a5c"/><circle cx="32" cy="70" r="5" fill="#f5a623"/><circle cx="64" cy="70" r="13" fill="#3d2a5c"/><circle cx="64" cy="70" r="5" fill="#f5a623"/><circle cx="96" cy="70" r="13" fill="#3d2a5c"/><circle cx="96" cy="70" r="5" fill="#f5a623"/></svg></div>`;
+const trKind=u=>u.length>1?'two':TR_VOW.includes(u)?'vow':'con';
+const trCoach=(u,i,empty)=>`<button type="button" class="tr-c ${empty?'empty':trKind(u)}" data-i="${i}" style="--w:${u.length};--i:${i}" aria-label="${empty?'Empty coach':'Coach '+u}"><b>${empty?'':u}</b></button>`;
+const trHTML=(units,o)=>{o=o||{};return `<div class="tr-scene"><div class="tr-line"><div class="tr-t${o.gap?' gap':''}" id="tr-t" style="--n:${units.join('').length}">${TR_ENG}${units.map((u,i)=>trCoach(u,i,o.empty)).join('')}</div></div></div>`};
+
+/* ---- the game ---- */
+function trWords(n){const lv=TRAIN().levels[n.lv-1],ws=lv.stations[n.st].map(trW),m=trState().miss;return shuffle(ws).sort((a,b)=>(m[b.w]||0)-(m[a.w]||0))}
+function trNear(t,all,k){/* wrong answers that look alike, so the child has to read every coach */const u=trUnits(t.w),score=x=>{const v=trUnits(x.w);let s=v.length===u.length?1:0;v.forEach((y,i)=>{if(y===u[i])s+=2});return s+Math.random()};
+  const seen=new Set([t.p||t.w]);return all.filter(x=>x.w!==t.w).sort((a,b)=>score(b)-score(a)).filter(x=>{const id=x.p||x.w;if(seen.has(id)||(t.p&&(t.p.includes(id)||id.includes(t.p))))return false;seen.add(id);return true}).slice(0,k)}
+function trPair(to){const all=TRAIN().levels.slice(1).flatMap(l=>l.stations.flat().map(trW)).concat(TRAIN().links.map(trW)),u=trUnits(to.w);const c=all.filter(x=>{const v=trUnits(x.w);return x.w!==to.w&&v.length===u.length&&v.filter((y,i)=>y!==u[i]).length===1});return c.length?rnd(c):null}
+function trTiles(unit,not,k){const two=unit.length>1,v=TR_VOW.includes(unit);const pool=(two?['sh','ch','th','ng','ck','ll','ss']:v?[...TR_VOW]:[...'bcdfghjlmnprstvw']).filter(x=>![unit,...not].some(y=>(TR_SAY[x]||x)===(TR_SAY[y]||(y==='k'?'c':y))));return shuffle(pool).slice(0,k)}
+ACT.train=(n,round)=>{const run=RUN;if(!TRAIN()){setTimeout(()=>{if(RUN===run)ACT.train(n,round)},300);return}
+  if(n.lv==null){[n.lv,n.st]=trNow()}
+  if(!run._q)run._q=trWords(n);
+  const lv=TRAIN().levels[n.lv-1],all=lv.stations.flat().map(trW),next=()=>{if(!run._q.length)run._q=trWords(n);return run._q.shift()};
+  const hello=round===0?['P_tr_hello',250]:[],few=ageR()<=3?1:2;let ok=true;const alive=()=>RUN===run&&run.round===round;
+  const miss=w=>{ok=false;const m=trState().miss;m[w]=(m[w]||0)+1;save()},good=w=>{const m=trState().miss;if(ok&&m[w]){m[w]--;if(!m[w])delete m[w]}};
+  const cards=(h)=>{const d=document.createElement('div');d.className='tr-pick';d.id='tr-pick';body().appendChild(d);h.forEach(x=>{const b=document.createElement('button');b.type='button';b.className='tr-card'+(x.txt?' txt':'');b.innerHTML=x.html;b.setAttribute('aria-label',x.label);b._ok=!!x.ok;b.onclick=()=>x.fn(b);d.appendChild(b)});return d};
+  const right=(b,w,p)=>{good(w);if(b)b.classList.add('right');body().querySelectorAll('.tr-card,.tr-tile').forEach(x=>x.disabled=true);const t=$('tr-t');t.classList.remove('gap');FX.chime();
+    const sc=body().querySelector('.tr-scene');if(p)sc.insertAdjacentHTML('beforeend',`<div class="tr-win">${p}</div>`);
+    say([W(w),200,rnd(PRAISE)],w+'!').then(()=>{if(!alive())return;t.classList.add('go');trChug();if(round===run.rounds-1)FX.trumpet();setTimeout(()=>{if(alive())roundDone(ok)},850)})};
+  const wrong=(b,w)=>{miss(w);b.classList.add('no');FX.boing();anim(b,'wiggle',500);run._m=(run._mr===round?run._m:0)+1;run._mr=round;if(run._m>=2){const r=[...body().querySelectorAll('.tr-card,.tr-tile')].find(x=>x._ok);if(r)ndHint(r)}};
+  const kids=()=>[...body().querySelectorAll('.tr-c')];
+  const hit=(c)=>{c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')};
+
+  /* one letter: which coach says it, and what starts with it */
+  if(n.lv===1){const l=next().w,F=TRAIN().first,same=x=>'ckq'.includes(l)&&'ckq'.includes(x);
+    if(round%2===0||!F[l]){const pool=lv.stations.flat().filter(x=>x!==l&&!same(x)),opts=shuffle([l,...shuffle(pool.filter(x=>lv.stations.slice(0,n.st+1).flat().includes(x)).concat()).slice(0,few)]);while(opts.length<few+1)opts.push(rnd(pool.filter(x=>!opts.includes(x))));
+      body().innerHTML=trHTML(opts,{gap:1});$('tr-t').classList.add('solo');RUN.prompt=()=>say(['P_tr_which',200,trSnd(l),450,trSnd(l)],'Which coach says this sound?');say([...hello,'P_tr_which',200,trSnd(l),450,trSnd(l)],'Which coach says this sound?');
+      const L=once(o=>recordLetter(l==='k'||l==='q'?'c':l,o,opts.length,'train'));
+      kids().forEach((c,i)=>{c._ok=opts[i]===l;c.classList.add('tr-tile');c.onclick=()=>{unlockAudio();if(c.disabled)return;if(opts[i]===l){if(LET.includes(l))L(ok);good(l);kids().forEach(x=>x.disabled=true);c.classList.add('yes');FX.chime();say([trSnd(l),200,rnd(PRAISE)],l).then(()=>{if(!alive())return;$('tr-t').classList.add('go');trChug();setTimeout(()=>{if(alive())roundDone(ok)},850)})}
+        else{if(LET.includes(l))L(false);wrong(c,l);say([trSnd(opts[i]),500,'P_tr_which',200,trSnd(l)],null)}}});return}
+    const a=trW(rnd(F[l])),bad=shuffle(Object.keys(F).filter(x=>x!==l&&!same(x)&&!(l==='i'&&x==='e'))).slice(0,few).map(x=>trW(rnd(F[x])));
+    body().innerHTML=trHTML([l]);const c=kids()[0];RUN.prompt=()=>say(['P_tr_starts',200,trSnd(l)],'Which picture starts with this sound?');say([...hello,'P_tr_starts',200,trSnd(l),400,trSnd(l)],'Which picture starts with this sound?');c.onclick=()=>{unlockAudio();hit(c);say([trSnd(l)],l)};
+    cards(shuffle([a,...bad]).map(x=>({html:x.p,label:x.w,ok:x===a,fn:b=>{unlockAudio();if(x===a){say([trSnd(l),200,W(a.w)],a.w);right(b,a.w)}else{wrong(b,l);say([W(x.w),500,trSnd(l)],x.w)}}})));return}
+
+  const mode=['join','read','build','swap','build','swap'][round%6];
+  /* put the sounds together, then find the picture (or, for two letters, the written word) */
+  if(mode==='join'||mode==='read'){const t=next(),u=trUnits(t.w),model=mode==='join';body().innerHTML=trHTML(u,{gap:1});let at=0;const T2=$('tr-t');
+    const ask=()=>say(at<u.length?['P_tr_tap']:t.p?['P_tr_pick']:['P_tr_find',150,W(t.w)],at<u.length?'Tap the coaches, one by one!':t.p?'What word did you make?':'Find the word: '+(model?t.w:''));RUN.prompt=ask;say([...hello,'P_tr_tap'],'Tap the coaches, one by one!');
+    const mark=()=>kids().forEach((c,i)=>c.classList.toggle('next',i===at));mark();
+    const show=()=>{const alt=trNear(t,all,few);const hide=!t.p;if(hide)setTimeout(()=>alive()&&T2.classList.add('dim'),50);
+      cards(shuffle([t,...alt]).map(x=>({html:t.p?x.p:`<b>${x.w}</b>`,txt:!t.p,label:t.p?x.w:'word '+x.w,ok:x===t,fn:b=>{unlockAudio();if(x===t){T2.classList.remove('dim');right(b,t.w,t.p)}else{wrong(b,t.w);say(t.p?[W(x.w),450,...u.flatMap(y=>[trSnd(y),90])]:[W(x.w),450,'P_tr_find',150,W(t.w)],null)}}})));ask()};
+    const touch=c=>{const i=+c.dataset.i;hit(c);if(i!==at){say([trSnd(u[i])],u[i]);return}c.classList.add('on');trClunk();at++;mark();
+      if(at<u.length)say([trSnd(u[i])],u[i]);else{T2.classList.remove('gap');say([trSnd(u[i]),350,...u.flatMap(y=>[trSnd(y),60]),...(model&&t.p?[150,W(t.w)]:!t.p?[150,W(t.w)]:[]),350],model||!t.p?t.w:u.join(' ')).then(()=>{if(alive()&&!$('tr-pick'))show()})}};
+    let last=null;const over=e=>{const c=document.elementFromPoint(e.clientX,e.clientY);return c&&c.closest&&c.closest('.tr-c')};
+    T2.onpointerdown=e=>{unlockAudio();const c=over(e);last=c;if(c)touch(c);try{T2.setPointerCapture(e.pointerId)}catch(_){}};T2.onpointermove=e=>{if(!e.buttons)return;const c=over(e);if(c&&c!==last){last=c;if(+c.dataset.i===at)touch(c)}};
+    kids().forEach(c=>c.onclick=e=>{if(e.detail===0){unlockAudio();touch(c)}});return}
+
+  const t=next();let from=mode==='swap'&&run._sw!==t.w?trPair(t):null;if(mode==='swap'&&!from){const alt=lv.stations[n.st].map(trW).filter(x=>x.w!==run._sw&&trPair(x));if(alt.length){const q=rnd(alt);t.w=q.w;t.p=q.p;from=trPair(t)}}
+  if(from)run._sw=t.w;
+  const u=trUnits(t.w),tray=(us)=>{const d=document.createElement('div');d.className='tr-tray';d.style.setProperty('--k',us.length<=5?us.length:Math.ceil(us.length/2));body().appendChild(d);return us.map(x=>{const b=document.createElement('button');b.type='button';b.className='tr-tile '+trKind(x);b.style.setProperty('--w',x.length);b.innerHTML=`<b>${x}</b>`;b.setAttribute('aria-label','Letter '+x);b._u=x;d.appendChild(b);return b})};
+  const head=(extra)=>body().insertAdjacentHTML('afterbegin',`<button type="button" class="tr-want" aria-label="Hear the word again">${extra||''}${t.p?`<i>${t.p}</i>`:''}<span>🔊</span></button>`);
+  /* change one coach: cat becomes hat */
+  if(from){const v=trUnits(from.w),at=u.findIndex((x,i)=>x!==v[i]);body().innerHTML=trHTML(v);head();const c=kids()[at];c.classList.add('next');
+    const ask=()=>say(['P_tr_swap',150,W(t.w)],'Change one coach to make this word');RUN.prompt=ask;say([...hello,W(from.w),350,'P_tr_swap',150,W(t.w)],'Change one coach to make this word');body().querySelector('.tr-want').onclick=()=>{unlockAudio();say([W(t.w)],null)};
+    kids().forEach((x,i)=>x.onclick=()=>{unlockAudio();hit(x);say([trSnd(i===at&&x._new?u[at]:v[i])],null)});
+    tray(shuffle([u[at],...trTiles(u[at],[v[at]],few)])).forEach(b=>{b._ok=b._u===u[at];b.onclick=()=>{unlockAudio();if(b._ok){b.classList.add('used');c._new=1;c.className='tr-c pop '+trKind(u[at]);c.style.setProperty('--w',u[at].length);c.innerHTML=`<b>${u[at]}</b>`;$('tr-t').style.setProperty('--n',t.w.length);trClunk();say([trSnd(u[at]),200,...u.flatMap(y=>[trSnd(y),60])],t.w).then(()=>alive()&&right(null,t.w,t.p))}
+      else{wrong(b,t.w);say([trSnd(b._u),400,W(t.w)],null)}}});return}
+  /* build the word */
+  body().innerHTML=trHTML(u,{empty:1});head();let pos=0;const mark=()=>kids().forEach((c,i)=>c.classList.toggle('next',i===pos));mark();
+  const ask=()=>say(['P_tr_build',150,W(t.w)],'Build this word');RUN.prompt=ask;say([...hello,'P_tr_build',150,W(t.w),500,W(t.w)],'Build this word');body().querySelector('.tr-want').onclick=()=>{unlockAudio();say([W(t.w)],null)};
+  const extra=[];while(extra.length<few){const e=trTiles(rnd(u),[...u,...extra],1)[0];if(!e)break;extra.push(e)}
+  const tl=tray(shuffle([...u,...extra])),fit=()=>tl.forEach(b=>b._ok=b._u===u[pos]&&!b.disabled);fit();
+  tl.forEach(b=>b.onclick=()=>{unlockAudio();if(b.disabled||pos>=u.length)return;if(b._u===u[pos]){const c=kids()[pos];b.disabled=true;b.classList.add('used');c.className='tr-c pop '+trKind(b._u);c.innerHTML=`<b>${b._u}</b>`;trClunk();pos++;mark();fit();run._m=0;
+      if(pos<u.length)say([trSnd(b._u)],b._u);else say([trSnd(b._u),250,...u.flatMap(y=>[trSnd(y),60])],t.w).then(()=>alive()&&right(null,t.w,t.p))}
+    else{wrong(b,t.w);say([trSnd(b._u),350,W(t.w)],null)}})};
+
+/* ---- the railway map ---- */
+function openTrain(){go('corner');const b=$('corner-body');$('corner-title').textContent="Haathi's Word Train";b.innerHTML='';if(!TRAIN()){setTimeout(openTrain,300);return}
+  const w=document.createElement('div');w.className='tr-map';b.appendChild(w);const now=trNow(),st=trState();
+  TRAIN().levels.forEach((L,k)=>{const l=k+1,open=trOpen(l),r=document.createElement('section');r.className='tr-row'+(open?'':' shut');
+    const eg=l===1?'s':['','at','cat','frog','brick'][k];r.innerHTML=`<div class="tr-mini" style="--n:${l}">${TR_ENG}${trUnits(eg).map((u,i)=>trCoach(u,i)).join('')}</div><div class="tr-stops"></div>`;r.querySelectorAll('.tr-c').forEach(c=>{c.tabIndex=-1;c.setAttribute('aria-hidden','true')});
+    const s=r.lastChild;L.stations.forEach((ws,i)=>{const d=st.done[l+'.'+i]||0,x=document.createElement('button');x.type='button';x.className='tr-stop'+(d?' done':'')+(open&&now[0]===l&&now[1]===i?' now':'');
+      const f=trW(ws[0]);x.innerHTML=open?`<i>${l<3?ws[0]:f.p}</i><u>${'★'.repeat(d)+'☆'.repeat(3-d)}</u>`:'<i>🔒</i>';x.setAttribute('aria-label',`${L.name}, station ${i+1}${open?'':', locked'}`);
+      x.onclick=()=>{unlockAudio();if(!open){FX.boing();anim(x,'wiggle',500);say(['P_tr_lock'],null);return}FX.tap();trPlay(l,i)};s.appendChild(x)});w.appendChild(r)});
+  setTimeout(()=>{const x=b.querySelector('.tr-stop.now');if(x)x.scrollIntoView({block:'center'})},60)}
+const trPlay=(l,i)=>startRun({t:'train',pid:'train',lv:l,st:i,title:'Word Train'},{corner:'letters',train:1});
+const backFrom17=backFrom;backFrom=function(f){if(f&&f.train&&f.chapter==null){openTrain();return}backFrom17(f)};
+const modeSuggest17=modeSuggest;modeSuggest=function(n,s,b){if(n.t==='train')return;modeSuggest17(n,s,b)};
+const finishND17=finishND;
+finishND=function(run,stars,chDone){const n=run.node;let up=false;if(n.t==='train'&&n.lv){const was=[1,2,3,4,5].map(trOpen),d=trState().done,k=n.lv+'.'+n.st;d[k]=Math.max(d[k]||0,stars);up=[1,2,3,4,5].some((l,i)=>!was[i]&&trOpen(l))}
+  finishND17(run,stars,chDone);if(n.t!=='train')return;if(up)setTimeout(()=>{if(!$('reward').hidden)say(['P_tr_new'],null)},1900);
+  const b=$('reward-box').querySelector('[aria-label="Play again"]');if(b&&stars>=2){const x=trNow();b.innerHTML=ICON.next.replace('currentColor','#fff');b.setAttribute('aria-label','Next station');b.onclick=()=>{FX.tap();$('reward').hidden=true;trPlay(x[0],x[1])}}};
+
+/* ---- registry: the train takes over from three older games ---- */
+['blender','buildword','rhyme'].forEach(id=>{LGAMES[id]=()=>false;const i=CORNER.letters.findIndex(x=>x[0]===id);if(i>=0)CORNER.letters.splice(i,1)});
+TIER.letters.train=0;LGAMES.train=()=>false;ROUNDS.train=6;TITLES.train='Word Train';ND_ICO.train='🚂';MERGE.abctrain.ico='ABC';
+{const sc=document.createElement('script');sc.src='train/train.js';sc.onload=()=>{const v=TRAIN().v;for(const k in v)if(!VOICE[k])VOICE[k]=v[k]};document.head.appendChild(sc)}
+const openShelf17=openShelf;
+openShelf=function(kind,speak){openShelf17(kind,speak);if(kind!=='play')return;const b=document.createElement('button');b.type='button';b.className='tr-banner';b.innerHTML=`<div class="tr-mini" style="--n:3">${TR_ENG}${['c','a','t'].map((u,i)=>trCoach(u,i)).join('').replace(/<button type="button"/g,'<span').replace(/<\/button>/g,'</span>')}</div><b>Word Train</b>`;b.onclick=()=>{unlockAudio();FX.tap();openTrain()};$('corner-body').prepend(b)};
+/* every second adventure without a new letter has a train stop */
+const composeAdv17=composeAdv;
+composeAdv=function(carry){composeAdv17(carry);try{const c=S.chapters[S.chapters.length-1];if(c.id%2)return;const i=c.nodes.findIndex((x,k)=>(k===1||k===3)&&(LGAMES[x.t]||READ_G[x.t]));if(i<0)return;c.nodes[i]={t:'train',pid:'train',title:'Word Train',stars:null};c.reasons.push('Word Train: putting sounds together into words');save()}catch(e){}};
+
+/* ---- Settings: choose the letter sounds of the train ---- */
+function trSetting(){const e=$('ps-trainsnd');if(!e)return;const o=e.querySelector('[value=el]');o.hidden=o.disabled=!trHasEl();e.value=trMode();
+  $('ps-trainnote').hidden=!(e.value==='rec'&&!Object.keys(REC).length)}
+$('ps-trainsnd').onchange=e=>{S.settings.trainSnd=e.target.value;save();trSetting()};
+$('ps-heartrain').onclick=()=>{unlockAudio();say(['s','a','m','sh'].flatMap(l=>[trSnd(l),450]))};
+/* ---- Sound Studio: the sounds the train needs as well ---- */
+const TR_REC={j:'a short <b>j</b> as in jet, no "uh"',v:'<b>vvvv</b>, teeth on the lip, buzzing',w:'<b>w</b> as in web, lips round, very short',x:'<b>ks</b>, as at the end of fox',y:'<b>y</b> as in yes, very short',z:'<b>zzzz</b>, a buzzing bee',q:'<b>kw</b>, as in queen',sh:'<b>shhhh</b>, asking for quiet',ch:'<b>ch</b> as in chips, short like a sneeze',th:'<b>th</b>, tongue between the teeth, only air, as in sloth',ng:'<b>ng</b>, as at the end of ring'};
+const renderStudio17=renderStudio;
+renderStudio=function(){renderStudio17();trSetting();const z=$('studio');Object.keys(TR_REC).forEach(l=>{const d=document.createElement('div');d.className='studio-row';d.dataset.studio=l;d.innerHTML=`<div class="l">${l}</div><div class="hint">Say ${TR_REC[l]}.<br><span class="st ${REC[l]?'ok':''}">${REC[l]?'Recorded':'Using the built-in sound for now'}</span></div><div class="btns"><button class="pill-btn small primary" type="button">${REC[l]?'Redo':'Record'}</button>${REC[l]?'<button class="pill-btn small" type="button">Play</button><button class="pill-btn small danger" type="button">Delete</button>':''}</div>`;
+  const [r,p,x]=d.querySelectorAll('button');r.onclick=()=>{recTarget=l;$('rec-file').click()};if(p)p.onclick=()=>{unlockAudio();say(['R_'+l])};if(x)x.onclick=async()=>{await idbDel(l);delete REC[l];renderStudio()};z.appendChild(d)})};
+
 /* ======================= BOOT ======================= */
 if(S.profile&&S.placed!==3)placeByAge();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();stopVoice();sync(false);document.querySelectorAll('canvas').forEach(c=>c.dispatchEvent(new PointerEvent('pointercancel')))}else{if(actx&&actx.state!=='running')wakeAudio();wakeLockOn()}});
 window.addEventListener('pageshow',()=>{if(actx&&actx.state!=='running')wakeAudio()});
 document.addEventListener('pointerdown',()=>{if(actx&&actx.state!=='running')actx.resume()},{passive:true});
-window.__haathi={MERGE,REPL,mergeRound,micOn,cornerNode,cornerLocked,stPilotMerge,openStory,openStories,SR:()=>SR,BEDTIME,tierOf:id=>tierOf(kindOfId(id),id),newUI:v=>{if(v!=null)NEWUI=!!v;return NEWUI},composeAdv,go,ACT,roundDone:ok=>roundDone(ok),RUN:()=>RUN,curChapter,placeByAge:()=>placeByAge(),SK,LS,CS,DIG,PREP,DOTPICS,S:()=>S,compose,learn,startRun,sceneHTML,openStory,r5:{sgPick,sgOpen,sgPending,r5WeekText,r5Areas,r5Insight,gsCards,SG_T,SG_BANK},r6:{tbOpen,tbS,tbLevel,TB:()=>TB,tbOfferDue,tbPick,scene2,TBOOKS,ndIcon},r7:{BLEND_W,RID,AO,DH_FOOD,pureSnd,openShelf,dNode},r8:{MK,mkOpen,mkList,mkDone,mkAdd,mkPut,mkDel,mkKid},r9:R9T};
+window.__haathi={openTrain,renderStudio:()=>renderStudio(),composeAdv:()=>composeAdv(),st:()=>S,trPlay,trUnits,trState,trOpen,trNow,trPair,openShelf:k=>openShelf(k),MERGE,REPL,mergeRound,micOn,cornerNode,cornerLocked,stPilotMerge,openStory,openStories,SR:()=>SR,BEDTIME,tierOf:id=>tierOf(kindOfId(id),id),newUI:v=>{if(v!=null)NEWUI=!!v;return NEWUI},composeAdv,go,ACT,roundDone:ok=>roundDone(ok),RUN:()=>RUN,curChapter,placeByAge:()=>placeByAge(),SK,LS,CS,DIG,PREP,DOTPICS,S:()=>S,compose,learn,startRun,sceneHTML,openStory,r5:{sgPick,sgOpen,sgPending,r5WeekText,r5Areas,r5Insight,gsCards,SG_T,SG_BANK},r6:{tbOpen,tbS,tbLevel,TB:()=>TB,tbOfferDue,tbPick,scene2,TBOOKS,ndIcon},r7:{BLEND_W,RID,AO,DH_FOOD,pureSnd,openShelf,dNode},r8:{MK,mkOpen,mkList,mkDone,mkAdd,mkPut,mkDel,mkKid},r9:R9T};
 window.__haathi&&(window.__haathi.r10={tbOpen,openSeries,ST_SER:()=>ST_SER,TB:()=>TB});
 window.__haathi&&(window.__haathi.r11=R11T);
 window.__haathi&&(window.__haathi.r12=R12T);

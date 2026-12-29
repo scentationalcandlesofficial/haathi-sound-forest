@@ -204,3 +204,19 @@ The last version before the redesign is kept as the branch `classic-backup-2026-
 - **Fonts inside the app** (fonts/): letters keep their shape offline and no request goes to Google. "Haathi Read" is a subset of Andika by SIL, renamed as its licence asks; Baloo 2 keeps Latin and Devanagari. Licences in fonts/OFL-*.txt.
 - **"Getting Haathi ready…"** shows at once while the app downloads the first time, instead of a blank screen.
 - **Offline audio survives updates.** Story, book and riddle audio, pictures and Hindi voices now sit in their own cache that a new release does not delete. On a release, files that did not change are no longer downloaded again: the service worker asks the server whether each file changed and keeps the old copy when it did not.
+
+## Release 15 (clay look, set 1)
+
+- A clay Haathi in every pose, start and home screens that follow the time of day, the adventure path, library doors and home buttons (`img/clay/`).
+
+## Release 16 (story section)
+
+- New shelf with a story of the day and rows; the words show one sentence at a time, in step with the voice (`stories/timing.js`, built by `tools/story-kit/timing.py`); grown-up controls sit in one menu; night colours in the evening; a pebble game in the Thirsty Crow.
+- Kaku's cover picture was made with elevenlabs.io on the free plan, which does not allow commercial use. Replace it, or remake it on a paid plan, before any store release.
+
+## Release 17 (Haathi's Word Train)
+
+- One path from single sounds to five-letter words: 18 stations on 5 trains. One coach per letter; sh, ch, th, ng, ck, ll and ss share a double coach that says one sound. Rounds: join and pick, build, change one coach. It replaces the separate Sound blender, Build a word and Rhyme time tiles, and appears in about every second adventure.
+- Words, pictures and clips: `tools/train/words.json` and `tools/train/make.py` build `train/train.js`.
+- Settings, "Letter sounds in the Word Train": Haathi's first voice, my own recordings, or the ElevenLabs voice (shown once that set is added with `tools/train/add_sounds.py`). Sound Studio now lists 29 sounds.
+- The sounds for j, v, w, x, y, z, q, sh, ch, th and ng are computer stand-ins. Replace them before a store release.
