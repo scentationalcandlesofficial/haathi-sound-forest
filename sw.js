@@ -5,7 +5,7 @@
 //         while playing, so stories saved for offline survive app updates.
 // Anything already saved is used at once and checked again in the background with the same cheap question.
 // Requests to other websites are left alone.
-const CACHE='haathi-v54';
+const CACHE='haathi-v55';
 const MEDIA='haathi-media-v1';
 const FILES=['./','index.html','app.js','clips.js','sounds.js','discover-data.js','gk/gk-data.js','gk/gk-clips.js','stories/stories.js','stories/pilot.js','stories/timing.js','train/train.js','stories/pic/crow2_cover.webp','stories/pic/crow2_cover_fig.webp','books/books.js','riddles/riddles.js','config.json','manifest.json','icon-192.png','icon-512.png','fonts/haathi-read-400.woff2','fonts/haathi-read-700.woff2','fonts/baloo2.woff2',
   'img/clay/bg-home-evening.webp','img/clay/bg-home-morning.webp','img/clay/bg-home-night.webp','img/clay/bg-path.webp','img/clay/bg-start.webp','img/clay/btn-home.webp','img/clay/door-gk.webp','img/clay/door-make.webp','img/clay/door-play.webp','img/clay/door-stories.webp','img/clay/door-world.webp','img/clay/haathi-cheer.webp','img/clay/haathi-hello.webp','img/clay/haathi-listen.webp','img/clay/haathi-point.webp','img/clay/haathi-read.webp','img/clay/haathi-sleepy.webp','img/clay/haathi-think.webp','img/clay/haathi-wave.webp'];

@@ -995,6 +995,80 @@ input,select{font:inherit;font-size:19px;padding:9px 12px;border-radius:14px;bor
 @media (orientation:landscape) and (max-height:600px){.tr-scene{background-position:50% 38%}.tr-tray{flex-wrap:nowrap;max-width:none}.tr-tile:not(.tr-c){width:calc(72px*(1 + (var(--w) - 1)*.4))}.tr-t .tr-c b{font-size:34px}#play-body:has(.tr-tray){position:relative}#play-body:has(.tr-tray) .tr-want{position:absolute;left:14px;top:14px;z-index:3;min-height:0;padding:4px 14px}}
 @media (prefers-reduced-motion:reduce){.tr-c.next,.tr-stop.now{animation:none}.tr-c.next{outline:5px solid #ffd35c}}
 </style>
+<style id="r18">
+/* Release 18: one clay look on every page. The colour of a library door (--ac) follows the child into its shelf and games. */
+body{--ac:#f59a1c;--ac-d:#c26a00;--ac-t:#a34f00;--ac-l:#ffe3b3;--clay:inset 0 7px 10px rgba(255,255,255,.5),inset 0 -7px 10px rgba(0,0,0,.09)}
+body[data-sec=world]{--ac:#2ba9c4;--ac-d:#147a92;--ac-t:#0d6678;--ac-l:#c9eef6}
+body[data-sec=stories]{--ac:#eeb02a;--ac-d:#b97a08;--ac-t:#8a5200;--ac-l:#ffeab8}
+body[data-sec=make]{--ac:#ea6a94;--ac-d:#b83e69;--ac-t:#a32c57;--ac-l:#ffd9e5}
+body[data-sec=gk]{--ac:#62b544;--ac-d:#3c8426;--ac-t:#2d6b1b;--ac-l:#dcf3cd}
+#s-lib::before,#s-corner::before,#s-play::before,#s-make::before,#s-book::before,#s-setup::before,#s-parent::before,#s-map::before{content:'';position:fixed;inset:0;z-index:-1;background:#a9d86a url(img/clay/bg-path.webp) 50% 30%/cover no-repeat}
+#s-corner:has(.sh)::before,#s-book::before{background-image:url(img/clay/bg-home-evening.webp)}
+/* bars, titles, round buttons */
+.round{box-shadow:var(--clay),0 4px 0 rgba(20,60,30,.28)}
+#s-corner .topbar h2,#s-play .topbar h2,#s-make .topbar h2,#s-book .topbar h2:not(:empty),#s-parent .topbar h2,#s-setup .topbar h1{background:#fff;color:var(--ac-t);border-radius:20px;padding:10px 16px;box-shadow:0 4px 0 var(--ac);min-height:46px;display:flex;align-items:center}
+#s-corner:has(.sh) .topbar h2{color:var(--ac-t)}
+#s-play .rounds:not(:empty){background:rgba(255,255,255,.92);border-radius:14px;padding:6px 7px}
+#s-play .topbar h2{padding:8px 12px}
+/* the page itself is the garden, not a pale box */
+#s-corner .stage,#s-play .stage{background:none;border-radius:26px}
+#s-play .caption:not(:empty){align-self:center;max-width:min(94%,620px);background:rgba(255,255,255,.95);color:var(--ink);font-weight:700;border-radius:20px;padding:6px 18px;box-shadow:0 4px 0 var(--ac)}
+/* shelves: clay tiles in the colours of the doors */
+#s-corner .tile{--a:#ffb23e;--b:#cf7c0c;background:var(--a);border-radius:26px;box-shadow:var(--clay),0 6px 0 var(--b)}
+#s-corner .tile:nth-child(6n+2){--a:#7fd3e6;--b:#3b9db4}#s-corner .tile:nth-child(6n+3){--a:#ffd95a;--b:#d0a013}#s-corner .tile:nth-child(6n+4){--a:#ffaac4;--b:#d76a8f}#s-corner .tile:nth-child(6n+5){--a:#a6dd86;--b:#64a83f}#s-corner .tile:nth-child(6n){--a:#c9b2f5;--b:#8d6bcb}
+#s-corner .tile .ico{background:#fff;border-radius:20px;padding:8px 14px;min-width:86px;min-height:60px;display:grid;place-items:center;box-shadow:inset 0 -4px 6px rgba(0,0,0,.05),0 3px 0 rgba(0,0,0,.10)}
+#s-corner .tile span{color:#2a2016;font-weight:800;line-height:1.1}#s-corner .tile small{color:#2a2016}
+#s-corner .nd-tag{background:#fff;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-size:15px;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+#s-corner .body>h3,#s-corner .body>h2,#s-corner .r8h,#s-corner .sh-row2 h3{align-self:flex-start;background:#fff;color:var(--ac-t);border-radius:18px;padding:5px 16px;box-shadow:0 3px 0 var(--ac)}
+#s-corner .sh-row2 h3{width:max-content;max-width:calc(100% - 28px);margin-left:14px}
+#s-corner .sh-card b{background:rgba(255,255,255,.94);border-radius:14px;padding:6px 10px}
+#s-corner .sh-card .sh-pic{box-shadow:0 0 0 4px #fff,0 9px 0 rgba(60,30,5,.35)}#s-corner .sh-line{padding-top:5px}
+#s-corner .sh-hero{box-shadow:0 0 0 5px #fff,0 13px 0 rgba(60,30,5,.35)}
+#s-corner .tr-row{box-shadow:var(--clay),0 6px 0 #6fae52;background:linear-gradient(#fffdf2,#e3f6d2)}
+#s-corner .tr-row:nth-child(5n+1){background:#ffd58a;box-shadow:var(--clay),0 6px 0 #cf8a1e}#s-corner .tr-row:nth-child(5n+2){background:#a9e2ef;box-shadow:var(--clay),0 6px 0 #48a3b8}#s-corner .tr-row:nth-child(5n+3){background:#ffe68c;box-shadow:var(--clay),0 6px 0 #cfa522}#s-corner .tr-row:nth-child(5n+4){background:#ffc3d5;box-shadow:var(--clay),0 6px 0 #d27896}#s-corner .tr-row:nth-child(5n){background:#c3e9a9;box-shadow:var(--clay),0 6px 0 #6dac48}
+.nd-doorbig{box-shadow:var(--clay),0 7px 0 rgba(30,50,20,.35)}
+/* games: white clay for pictures, coloured clay for letters, words and numbers */
+#s-play :is(.pcard,.showcard,.jitem,.basket,.shape,.lenbtn,.calpage,.gplate,.bars,.dicebox,.item){box-shadow:var(--clay),0 0 0 4px var(--ac),0 10px 0 var(--ac-d)}
+#s-play .choices{row-gap:22px}
+#s-play .pcard.num,#s-play .pcard.t-num{background:#dd6500;color:#fff;box-shadow:var(--clay),0 7px 0 #9c4700;text-shadow:0 2px 2px rgba(80,30,0,.35)}
+#s-play .pcard.t-let{background:#2878b2;color:#fff;box-shadow:var(--clay),0 7px 0 #17527f;text-shadow:0 2px 2px rgba(0,30,60,.35)}
+#s-play .pcard.t-let *,#s-play .pcard.t-num *{color:inherit!important}
+#s-play .pcard.right,#s-play .pcard.num.right{background:#2f9e5b;color:#fff;box-shadow:var(--clay),0 7px 0 #1d6e3d}
+#s-play .numline .cell:not(.q){background:#ffc65c;color:#4a2600;box-shadow:var(--clay),0 5px 0 #c98516}
+#s-play .ltile:not(.placed):not(.used){background:#ffb52e;box-shadow:var(--clay),0 6px 0 #c67c05}
+#s-play .slot{border-color:var(--ac-d);background:#fffdf5}
+#s-play .eqn:not(.tt):not(.act),#s-play .t-bare{background:rgba(255,255,255,.95);border-radius:22px;padding:6px 20px;box-shadow:0 4px 0 var(--ac)}
+#s-play svg.t-bare{padding:10px 8px;box-sizing:content-box;max-width:calc(100% - 16px)}#s-play .t-bare .t-bare{background:none;box-shadow:none;padding:0}
+/* the train runs through the garden itself */
+#s-play .tr-scene{background:none;box-shadow:none;overflow:visible;height:clamp(150px,30vh,280px)}#s-play .stage:has(.tr-scene){overflow:hidden;margin-inline:-12px;border-radius:0}
+#s-lib .nd-doors{background:none;box-shadow:none}
+#s-play .eqn.act .grp,#s-play .blocks,#s-play .five,#s-play .beads,#s-play .oline{background:rgba(255,255,255,.93)}
+#s-play :is(.card-note,.cue,.xclue,.dh-bubble,.sk-ask,.who-clue){box-shadow:0 4px 0 var(--ac)}
+#s-play canvas,#s-play .colourpic{box-shadow:0 0 0 6px var(--ac),0 12px 0 var(--ac-d)}
+#s-play .memory .back,#s-play .back{background:var(--ac)}
+/* buttons */
+.big-btn.go{background:#2f9e5b;box-shadow:var(--clay),0 6px 0 #1d6e3d}.big-btn.star{background:#ffb52e;box-shadow:var(--clay),0 6px 0 #c67c05}.big-btn.soft{box-shadow:var(--clay),0 6px 0 rgba(20,60,30,.28);color:var(--ink)}
+.pill-btn{box-shadow:var(--clay),0 4px 0 rgba(20,60,30,.25)}.pill-btn.primary{background:#157f93;box-shadow:inset 0 5px 8px rgba(255,255,255,.25),0 5px 0 #0c5560}
+/* pop-ups, reading room, make table, grown-ups */
+.reward .box,.sheet,.move-box{border-radius:32px;box-shadow:0 0 0 7px #ffd35c,0 16px 0 #c98a12}
+#s-make .mk-tools,#s-make .mk-act:not(:empty){background:rgba(255,255,255,.93);border-radius:24px;padding:8px;box-shadow:0 4px 0 var(--ac)}
+#s-book .tb-pic{box-shadow:0 0 0 5px #fff,0 11px 0 rgba(60,30,5,.35)}#s-book .tb-words{box-shadow:0 5px 0 var(--ac)}
+#s-parent .panel,#s-setup .panel{box-shadow:0 5px 0 rgba(20,70,30,.25)}#s-parent .pt-tabs{box-shadow:0 4px 0 rgba(20,70,30,.28)}
+@media (max-width:350px){.tr-banner .tr-mini{--e:54px}}
+#s-corner .tb-h{width:max-content;background:#fff;color:var(--ac-t);border-radius:18px;padding:4px 16px;box-shadow:0 3px 0 var(--ac)}
+#s-corner .mk-tile{background:#ffaac4;box-shadow:var(--clay),0 5px 0 #d76a8f}#s-corner .mk-tile b{color:#2a2016}#s-corner .mk-tile:nth-child(2){background:#ffd95a;box-shadow:var(--clay),0 5px 0 #d0a013}#s-corner .mk-tile:nth-child(3){background:#a6dd86;box-shadow:var(--clay),0 5px 0 #64a83f}#s-corner .mk-tile:nth-child(4){background:#7fd3e6;box-shadow:var(--clay),0 5px 0 #3b9db4}
+/* the "tap here" ring must stand out from the coloured frames */
+#s-play .nd-hint,#s-play .pcard.picked{outline:6px solid #6a3fd0;outline-offset:5px}
+#s-play .who-dots{background:#fff;border-radius:12px;padding:6px 8px}
+#s-play .fcard{box-shadow:var(--clay),0 0 0 6px var(--ac),0 14px 0 var(--ac-d)}
+#s-make .mk-stage canvas{box-shadow:none!important}#s-make .mk-stage .mk-cwrap,#s-make .mk-stage>svg,#s-make .mk-stage .mk-scene{border-radius:20px;box-shadow:0 0 0 5px var(--ac),0 10px 0 var(--ac-d)}
+#s-make .mk-stage{padding:6px 6px 14px}#s-make .mk-stage>p{background:rgba(255,255,255,.95);color:var(--ink);border-radius:22px;padding:14px 18px;box-shadow:0 4px 0 var(--ac)}
+.stk span{background:#fff0cf;color:#d0a13f}.stk span:nth-child(5n+2){background:#d9f1f7;color:#5fa9bb}.stk span:nth-child(5n+3){background:#ffe0ea;color:#cf7f9b}.stk span:nth-child(5n+4){background:#e2f4d5;color:#7db05e}.stk span:nth-child(5n){background:#e9e0fb;color:#9c82cc}
+@media (max-width:480px){#s-play .topbar h2{padding:6px 10px}}
+@media (max-height:700px){#s-play .choices{row-gap:13px}#s-play .caption:not(:empty){padding:2px 16px;box-shadow:0 3px 0 var(--ac)}#s-play .eqn:not(.tt):not(.act),#s-play .t-bare{padding-block:1px}}
+@media (orientation:landscape) and (max-height:600px){#s-play .tr-scene{height:128px}#s-play .choices{row-gap:clamp(10px,3vw,14px)}#s-play .caption:not(:empty){padding:0 16px;margin-top:-6px;line-height:1.25;min-height:0}#s-play .eqn:not(.tt):not(.act),#s-play .t-bare{padding-block:0;line-height:1.15}#s-play .topbar h2{min-height:40px;padding-block:4px}}
+@media (min-width:700px),(orientation:landscape){#s-lib::before,#s-corner::before,#s-play::before,#s-make::before,#s-setup::before,#s-parent::before{background-position:50% 42%}}
+</style>
 </head>
 <body>
 <div id="boot-splash" role="status" aria-live="polite"><div class="bs-h" aria-hidden="true">🐘</div><b>Getting Haathi ready…</b><div class="bs-bar"><i></i></div><small>The first time can take a minute on slow internet. After that Haathi works offline.</small></div>

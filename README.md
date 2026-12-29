@@ -221,3 +221,7 @@ The last version before the redesign is kept as the branch `classic-backup-2026-
 - Settings, "Letter sounds in the Word Train": Haathi's first voice, my own recordings, or the ElevenLabs voice (the default; split from one take by `tools/train/add_sounds.py`). Sound Studio now lists 29 sounds.
 - The sounds for j, v, w, x, y, z, q, sh, ch, th and ng are computer stand-ins. Replace them before a store release.
 - The ElevenLabs letter sounds (`E_*`) come from the free plan, which does not allow commercial use: remake them on a paid plan, or use a family recording, before any store release.
+
+## Release 18 (one clay look on every page)
+
+- Every inner page now shares the home screen's garden, and the colour of a library door follows the child into its shelf and games (`body[data-sec]`, style block `r18`). Shelves have coloured clay tiles; letter and word cards are blue clay, numbers orange, pictures white with a coloured frame. Text on the grass always gets a white board. Titles, buttons, pop-ups, the sticker book, Make, the reading books and Grown-ups follow the same style.

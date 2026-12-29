@@ -619,14 +619,14 @@ ACT.bubbles=(n)=>{const pool=S.intro.length?S.intro:(n.pool&&n.pool.length?n.poo
 ACT.snack=(n)=>{
   const pool=S.intro.length?S.intro:(n.pool&&n.pool.length?n.pool:['s']);const weak=n.focus&&pool.includes(n.focus)&&rec(n.focus).att.length>=2&&accuracy(n.focus)<.7;const t=weak&&Math.random()<.25?n.focus:deck('snk',pool);const target=rnd(WORDS[t].filter(w=>w[0]!==KEYW(t)[0]).concat(WORDS[t].length<2?WORDS[t]:[]));
   const others=shuffle(ORDER.filter(x=>x!==t&&SAME[t]!==x)).slice(0,nopt()-1).map(l=>rnd(WORDS[l]));const items=shuffle([target,...others]);
-  body().innerHTML=`<button class="haathi feed-h" id="fh" aria-label="Haathi">${haathi('open')}</button>${hasRec(t)?'':`<div class="cue"><span class="em">${KEYW(t)[1]}</span>starts like ${KEYW(t)[0]}</div>`}<div class="choices" id="cards"></div>`;
+  body().innerHTML=`<button class="haathi feed-h" id="fh" aria-label="Haathi">${haathiClay('hello')}</button>${hasRec(t)?'':`<div class="cue"><span class="em">${KEYW(t)[1]}</span>starts like ${KEYW(t)[0]}</div>`}<div class="choices" id="cards"></div>`;
   const h=$('fh');let busy=false,wrong=false;const rec1=once(ok=>recordLetter(t,ok,3,'snack'));
   const prompt=()=>{anim(h,'dance');return say(hasRec(t)?['P_feed_ask',300,'R_'+t,400,'R_'+t]:['P_feed_ask_word',300,W(KEYW(t)[0])],hasRec(t)?`Something that starts with ${SHOW[t]}`:`Something that starts like "${KEYW(t)[0]}"`)};
   RUN.prompt=prompt;h.onclick=()=>{FX.boing();anim(h,'dance');say(['P_tickle'],'Hee hee!')};
   items.forEach(it=>{const d=document.createElement('button');d.className='pcard';d.textContent=it[1];d.setAttribute('aria-label',it[0]);bindDrag(d,it);$('cards').appendChild(d)});
   function choose(el,it){if(busy)return;const ok=it===target;rec1(ok);
     if(ok){busy=true;const hr=h.getBoundingClientRect(),er=el.getBoundingClientRect();el.classList.add('eaten');el.style.transform=`translate(${hr.left+hr.width/2-er.left-er.width/2}px,${hr.top+hr.height*.6-er.top-er.height/2}px) scale(.2)`;
-      setTimeout(()=>{FX.chomp();anim(h,'chomp',600);h.innerHTML=haathi('happy')},380);setTimeout(()=>{FX.chime();anim(h,'dance');burst(h,16)},1000);
+      setTimeout(()=>{FX.chomp();anim(h,'chomp',600);h.innerHTML=haathiClay('cheer')},380);setTimeout(()=>{FX.chime();anim(h,'dance');burst(h,16)},1000);
       say([1100,'P_yum',W(it[0]),...(hasRec(t)?['P_starts_with','R_'+t]:['P_starts_like',W(KEYW(t)[0])]),250,rnd(PRAISE)],`Yum! ${it[0]} starts like ${KEYW(t)[0]}!`).then(()=>roundDone(!wrong))}
     else{wrong=true;FX.boing();el.style.transform='';anim(el,'wiggle',500);anim(h,'nope',600);el.classList.remove('picked');if(NEWUI&&(choose.m=(choose.m||0)+1)>=2)ndHint([...document.querySelectorAll('#cards .pcard')].find(x=>x.getAttribute('aria-label')===target[0]));say(['P_hmm_thats',W(it[0]),300,rnd(RETRY)],`That's ${it[0]}. Try again!`)}}
   function bindDrag(el,it){let sx=0,sy=0,moved=false,id=null;
@@ -748,7 +748,7 @@ ACT.length=(n)=>{const lvl=n.lvl;const kind=lvl===0?'longer':rnd(['longer','shor
   const prompt=()=>say([kind==='longer'?'P_longer':kind==='shorter'?'P_shorter':'P_taller'],`Which one is ${kind}?`);RUN.prompt=prompt;prompt();let wrong=false,busy=false;const L=once(ok=>learnN(n,ok));
   body().querySelectorAll('.lenbtn').forEach(x=>x.onclick=()=>{if(busy)return;const ok=+x.dataset.v===ans;L(ok);if(ok){busy=true;FX.chime();burst(x,14);anim(x,'dance');say([rnd(PRAISE)],`Yes, that one is ${kind}!`).then(()=>roundDone(!wrong))}else{wrong=true;FX.boing();anim(x,'wiggle',500);say(['P_close'],'Look again!')}})};
 ACT.shape=(n)=>{const set=n.set,t=deck('shp'+set.length,set);const opts=shuffle([t,...shuffle(Object.keys(SHAPES).filter(x=>x!==t)).slice(0,5)]);const cols=shuffle(SHAPE_COL);
-  body().innerHTML=`<div class="haathi" style="width:110px;height:116px">${haathi('happy')}</div><div class="shapes">${opts.map((k,i)=>`<button class="shape" data-k="${k}" aria-label="${k}">${shapeSVG(k,cols[i])}</button>`).join('')}</div>`;
+  body().innerHTML=`<div class="haathi" style="width:110px;height:116px">${haathiClay('think')}</div><div class="shapes">${opts.map((k,i)=>`<button class="shape" data-k="${k}" aria-label="${k}">${shapeSVG(k,cols[i])}</button>`).join('')}</div>`;
   const prompt=()=>say(['P_shape_find',W(t)],`Can you find the ${t}?`);RUN.prompt=prompt;prompt();let wrong=false,busy=false;const L=once(ok=>learnN(n,ok));
   body().querySelectorAll('.shape').forEach(b=>b.onclick=()=>{if(busy)return;const ok=b.dataset.k===t;L(ok);if(ok){busy=true;FX.chime();burst(b,16);anim(b,'dance');say([W(t),250,rnd(PRAISE)],`Yes, a ${t}!`).then(()=>roundDone(!wrong))}
     else{wrong=true;FX.boing();anim(b,'wiggle',500);say(['P_hmm_thats',W(b.dataset.k),300,'P_shape_find',W(t)],`That's a ${b.dataset.k}. Find the ${t}!`)}})};
@@ -884,7 +884,7 @@ ACT.slate=()=>{body().innerHTML=`<div class="slatebar" id="sb"></div><div class=
   c.onpointerdown=e=>{try{c.setPointerCapture(e.pointerId)}catch(_){}down=true;last=pos(e)};c.onpointermove=e=>{if(!down)return;const p=pos(e);x.strokeStyle=col;x.lineWidth=7;x.lineCap='round';x.globalAlpha=.9;x.beginPath();x.moveTo(...last);x.lineTo(...p);x.stroke();last=p};c.onpointerup=c.onpointercancel=()=>{down=false};
   RUN.prompt=()=>say(['P_slate'],'Draw anything you like on your slate!');RUN.prompt();
   actions([['soft','Wipe clean',()=>{x.clearRect(0,0,Wd,Hd);FX.swish()}],['go',"I'm done",()=>roundDone(true),ICON.check]])};
-ACT.friend=(n)=>{const R=REGIONS[n.r];body().innerHTML=`<div class="haathi dance" style="width:150px;height:160px">${haathi('happy')}</div><div class="pic" style="font-size:110px">${R.friend[0]}</div>`;
+ACT.friend=(n)=>{const R=REGIONS[n.r];body().innerHTML=`<div class="haathi dance" style="width:150px;height:160px">${haathiClay('wave')}</div><div class="pic" style="font-size:110px">${R.friend[0]}</div>`;
   FX.trumpet();RUN.prompt=()=>say(['P_new_friend',W(R.friend[1])],`You found a new friend: the ${R.friend[1]}!`);RUN.prompt().then(()=>roundDone(true))};
 
 /* ======================= MORE GAMES (v5): 22 letter, 32 maths, 20 writing ======================= */
@@ -2991,7 +2991,7 @@ async function mkExport(r){const name=`haathi-${r.type}-${r.d}.jpg`;let blob=nul
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&MK.mode)stopVoice()});
 
 /* ======================= RELEASE 9: child lock, steady sound, speed by age, problem report ======================= */
-const R9_VER='r17.1 / haathi-v54';
+const R9_VER='r18 / haathi-v55';
 /* device-wide switches (not per child): child lock, keep the screen on, lock guide seen */
 const DEV_KEY='haathi-device';
 function devS(){let d=null;try{d=JSON.parse(localStorage.getItem(DEV_KEY)||'null')}catch(e){}return Object.assign({lock:true,keepOn:true,guide:false},d||{})}
@@ -3526,6 +3526,24 @@ const TR_REC={j:'a short <b>j</b> as in jet, no "uh"',v:'<b>vvvv</b>, teeth on t
 const renderStudio17=renderStudio;
 renderStudio=function(){renderStudio17();trSetting();const z=$('studio');Object.keys(TR_REC).forEach(l=>{const d=document.createElement('div');d.className='studio-row';d.dataset.studio=l;d.innerHTML=`<div class="l">${l}</div><div class="hint">Say ${TR_REC[l]}.<br><span class="st ${REC[l]?'ok':''}">${REC[l]?'Recorded':'Using the built-in sound for now'}</span></div><div class="btns"><button class="pill-btn small primary" type="button">${REC[l]?'Redo':'Record'}</button>${REC[l]?'<button class="pill-btn small" type="button">Play</button><button class="pill-btn small danger" type="button">Delete</button>':''}</div>`;
   const [r,p,x]=d.querySelectorAll('button');r.onclick=()=>{recTarget=l;$('rec-file').click()};if(p)p.onclick=()=>{unlockAudio();say(['R_'+l])};if(x)x.onclick=async()=>{await idbDel(l);delete REC[l];renderStudio()};z.appendChild(d)})};
+
+/* ======================= RELEASE 18: one clay look on every page =======================
+   The section (library door) sets the colour of its shelf and games; letter, word and number cards get coloured clay. */
+const setSec=k=>{if(['play','world','stories','make','gk'].includes(k))document.body.dataset.sec=k};
+const openShelf18=openShelf;openShelf=function(kind,speak){setSec(kind);openShelf18(kind,speak)};
+const openTrain18=openTrain;openTrain=function(){setSec('play');openTrain18()};
+const startRun18=startRun;
+startRun=function(node,o){const t=node&&node.t||'',s=document.body.dataset.sec;if(/^d_|^cards$/.test(t)){if(s!=='gk')setSec('world')}else setSec(TIER.letters[t]==null&&TIER.numbers[t]==null?'make':'play');return startRun18(node,o)};
+function clayCards(){const b=$('play-body');if(!b)return;b.querySelectorAll('.pcard').forEach(c=>{const x=c.textContent.trim(),plain=x&&!c.querySelector('img,svg,.obj,.pile,.coin')&&/^[\x20-\x7e\u2013\u2212\u20b9_\s]+$/.test(x);c.classList.toggle('t-num',!!plain&&/^[\d\s:.,+\-\u2013\u2212\u20b9]+$/.test(x));c.classList.toggle('t-let',!!plain&&/[A-Za-z]/.test(x))})}
+/* words, sums and number lines that would sit straight on the grass get a white board behind them */
+const opaque=c=>{const m=c.match(/[\d.]+/g);return m&&(m.length<4||+m[3]>.55)};
+function clayBoards(){const b=$('play-body');if(!b)return;b.querySelectorAll('.t-bare').forEach(e=>{if(!e.isConnected)return;e.classList.remove('t-bare')});
+  const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT),hit=new Set;let n;while(n=w.nextNode()){const x=n.data.trim();if(!x||!/[A-Za-z0-9_?=+]/.test(x))continue;let e=n.parentElement,top=null,ok=false;const sv=e.closest('svg');if(sv&&!/clock/.test(sv.getAttribute('class')||''))e=sv;
+    for(let k=e;k&&k!==b;k=k.parentElement){const s=getComputedStyle(k);if(s.backgroundImage!=='none'||opaque(s.backgroundColor)||k.matches('button')){ok=true;break}if(k.parentElement===b)top=k}
+    if(ok||(sv&&sv.querySelector('circle[r="96"],circle[r="90"]')))continue;let k=e;while(k.parentElement!==b&&!k.matches('svg')&&k.parentElement.children.length>1&&!k.parentElement.querySelector('button,canvas,svg,.pcard')&&getComputedStyle(k.parentElement).position!=='absolute')k=k.parentElement;if(k.matches('span,b,i,u,small')&&k.parentElement!==b&&!k.parentElement.querySelector('button,canvas,.pcard'))k=k.parentElement;hit.add(k)}
+  hit.forEach(k=>k.classList.add('t-bare'))}
+let boardT=0;new MutationObserver(()=>{clearTimeout(boardT);boardT=setTimeout(clayBoards,30)}).observe($('play-body'),{childList:true,subtree:true});
+new MutationObserver(clayCards).observe($('play-body'),{childList:true,subtree:true,characterData:true});
 
 /* ======================= BOOT ======================= */
 if(S.profile&&S.placed!==3)placeByAge();
